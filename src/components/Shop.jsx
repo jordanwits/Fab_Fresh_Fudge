@@ -1,8 +1,22 @@
 import { useEffect, useRef, useState } from 'react'
 import { useReveal } from '../hooks/useReveal.js'
 import { CATEGORIES, FLAVORS, SQUARE_PRICE, stockFirst } from '../data/flavors.js'
+import { CONTACT } from '../data/site.js'
 
 const INITIAL_COUNT = 8
+
+// The client's "coming soon" list (2026-12-01). Plain text on purpose, not
+// derived from the sold-out flavors: some of these aren't in the catalog yet
+// (Maple Pecan), and some sold-out flavors aren't coming back soon.
+const COMING_SOON = [
+  'Dark Chocolate',
+  'Dark Chocolate Raspberry',
+  'Dark Chocolate Lemon',
+  'Caramel Macchiato',
+  'Maple Pecan',
+  'Mint Mocha',
+  'Salted Caramel',
+]
 
 function Check() {
   return (
@@ -194,6 +208,20 @@ export default function Shop({ onAddToBox, onAddToCart, boxFull }) {
             </button>
           </div>
         )}
+
+        <aside className="coming-soon" aria-labelledby="coming-soon-title" data-reveal>
+          <h3 id="coming-soon-title">Coming soon</h3>
+          <p className="coming-soon-list">
+            {/* Non-breaking spaces inside each name, so a line only ever
+                wraps between flavors, never through one. */}
+            {COMING_SOON.map((name) => name.replace(/ /g, '\u00a0')).join(' · ')}, and more.
+          </p>
+          <p className="coming-soon-cta">
+            Stay tuned, and comment on{' '}
+            <a href={CONTACT.facebook}>our Facebook page</a> with your
+            suggestions and favorites.
+          </p>
+        </aside>
       </div>
     </section>
   )

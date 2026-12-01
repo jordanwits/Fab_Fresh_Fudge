@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { CATEGORIES } from '../../data/flavors.js'
+import { backend } from '../backend/adapter.js'
 import { isSlug, slugify, uniqueSlug } from '../lib/slug.js'
 import Drawer from '../ui/Drawer.jsx'
 import Button from '../ui/Button.jsx'
@@ -170,10 +171,14 @@ export default function FlavorEditor({ open, flavor, allFlavors, onClose, onSave
         open={open}
         onClose={requestClose}
         title={isNew ? 'Add a flavor' : values.name || 'Edit flavor'}
+        // Saving never touches the live site: it changes when someone
+        // publishes (see PublishContext). The sample-data demo never does.
         subtitle={
-          isNew
-            ? 'It appears in the flavor case as soon as you save.'
-            : 'Changes show on the website right away.'
+          !backend.feedsSite
+            ? 'Saved in this browser only, not on the website.'
+            : isNew
+              ? 'It goes on the website when you publish.'
+              : 'Changes go on the website when you publish.'
         }
         footer={
           <>

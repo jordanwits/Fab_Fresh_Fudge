@@ -138,10 +138,17 @@ store ships from), Redding Mall `L9NRMTK7SGZAH`.
 - The live client site is client-rendered Square Online — curl gets no page content; product data comes
   from `sitemap.xml` + per-product `og:` meta (how `research/` was collected).
 - Reviews, events, specials, corporate tiers, Our Story copy, and contact details are
-  placeholders awaiting client confirmation. PRICES ARE NOT: the client confirmed them 2026-09-28 —
-  $7 per approximately-quarter-pound square, buy five get the sixth free, so `BOX_PRICE` is $35 and
-  the box saves exactly one square. The gift tiers still say "from $42" for a six-pack; the
-  client can fix that herself on the dashboard's Corporate Gifts screen.
+  placeholders awaiting client confirmation. PRICES ARE NOT: the client raised them 2026-12-01
+  (from $7/$35) to $8 per approximately-quarter-pound square and $40 for the six-pack, so the box
+  still saves exactly one square. Set on the dashboard's Pricing screen, not in code.
+- Client launch edits (2026-12-01): shows, the two corporate tiers (Half-Pound from $15, Six-Pack
+  $40), the 16 launch flavors and prices were entered in the DASHBOARD; the hero lede, the
+  Corporate heading/footnote, the "Want fewer than six?" banner at the top of `BuildABox.jsx`
+  (inside the section, not above it, so `#build-a-box` jumps land on it) and the
+  "Coming soon" list (`COMING_SOON` in `Shop.jsx`) are CODE. That list is plain text on purpose:
+  it names flavors not in the catalog (Maple Pecan), so it is not derived from `soldOut`.
+  Four launch flavors (Divinity with Pecans, Peppermint Candy Cane, Egg Nog, Egg Nog Divinity)
+  have no photo yet and descriptions Claude wrote; the client said they'd add photos themselves.
 - Shipping season is NOVEMBER 1 - April 30 (client, 2026-09-28; their Square store's own policy said
   Oct-April). They CAN ship in summer but have to add ice packs and charge more, so May-Oct orders
   go through the quote form (cart's closed-season panel, plus a footer link that only appears

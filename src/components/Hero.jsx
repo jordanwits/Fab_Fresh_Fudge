@@ -22,9 +22,9 @@ export default function Hero() {
           </h1>
 
           <p className="hero-lede hero-rise" style={{ '--d': '200ms' }}>
-            Real butter, real cream, and twenty flavors stirred the
-            old-fashioned way, cut thick off the slab and shipped fresh to
-            your door.
+            Real butter, real cream, real Mexican vanilla, and a huge variety
+            of flavors, crafted in our commercial kitchen, cut thick off the
+            slab and shipped fresh to your door.
           </p>
 
           <div className="hero-actions hero-rise" style={{ '--d': '280ms' }}>

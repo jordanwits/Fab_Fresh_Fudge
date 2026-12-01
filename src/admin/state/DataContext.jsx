@@ -62,7 +62,12 @@ export function DataProvider({ children }) {
       const saved = await backend.flavors.create(draft)
       changed()
       setFlavors((prev) => [...prev, saved])
-      toast.success('Flavor added', `${saved.name} is now in the flavor case.`)
+      toast.success(
+        'Flavor added',
+        backend.feedsSite
+          ? `${saved.name} is saved. Publish to put it on the website.`
+          : `${saved.name} was added to the sample data.`
+      )
       return saved
     },
     [toast, changed]

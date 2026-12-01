@@ -10,11 +10,11 @@ export default function Corporate() {
     <section className="corporate" id="corporate" ref={ref}>
       <div className="container corporate-grid">
         <div className="corporate-copy" data-reveal>
-          <h2>Corporate gifts that actually get eaten</h2>
+          <h2>Corporate gifts that are actually eaten &amp; enjoyed</h2>
           <p className="corporate-lede">
             Skip the branded water bottle. Send clients and teams a box of
             hand-stirred fudge with your logo on the ribbon. We handle the
-            packing, the cards, and the shipping list.
+            packing and the shipping list.
           </p>
 
           <ul className="tier-list">
@@ -42,8 +42,7 @@ export default function Corporate() {
               Request a quote
             </a>
             <p>
-              Volume pricing from 10+ boxes · custom cards included ·
-              nationwide shipping
+              Volume pricing from 10+ boxes · nationwide shipping
             </p>
           </div>
         </div>

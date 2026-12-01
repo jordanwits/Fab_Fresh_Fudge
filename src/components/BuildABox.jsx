@@ -24,6 +24,35 @@ export default function BuildABox({ box, onAdd, onRemove, onClear, onAddToCart }
 
   return (
     <section className="build" id="build-a-box" ref={ref}>
+      {/* Client request (2026-12-01): a banner between the flavor case and
+          the box, for shoppers who want fewer than six. It lives inside this
+          section rather than above it so the "Build a Box" nav link and the
+          hero button, which jump to #build-a-box, land on it too. */}
+      <div className="container">
+        <aside className="singles-banner" aria-labelledby="singles-banner-title" data-reveal>
+          <div className="singles-banner-copy">
+            <h3 id="singles-banner-title">Want fewer than six?</h3>
+            <p>
+              Single squares are ${SQUARE_PRICE.toFixed(2)} each. Scroll up to
+              the flavor case and add as many as you like to your cart.
+            </p>
+          </div>
+          <a className="btn btn-butter" href="#shop">
+            Shop single squares
+            <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+              <path
+                d="M8 13.5v-11M3.5 7 8 2.5 12.5 7"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.8"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
+          </a>
+        </aside>
+      </div>
+
       <div className="container build-grid">
         <div className="build-intro" data-reveal>
           <h2>Build a Box</h2>
