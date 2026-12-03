@@ -2,7 +2,7 @@ import { CONTACT } from '../data/site.js'
 
 export default function Footer({ season, onRequestQuote }) {
   return (
-    <footer className="site-footer">
+    <footer className="site-footer" id="contact">
       <div className="container footer-grid">
         <div className="footer-brand">
           <img

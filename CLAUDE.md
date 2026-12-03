@@ -91,8 +91,13 @@ in both; this repo keeps the original "corner fudge shop" design.
 ## Deployment
 
 LIVE on Vercel since 2026-09-28: project `fab-fresh-fudge`, https://fab-fresh-fudge.vercel.app,
-auto-deploying from `main` of jordanwits/Fab_Fresh_Fudge. No `vercel.json`: the Vite preset builds
-`dist/` and `api/checkout.js` becomes the function. The custom domain is NOT attached —
+auto-deploying from `main` of jordanwits/Fab_Fresh_Fudge. The Vite preset builds `dist/` and
+`api/checkout.js` becomes the function. `vercel.json` holds ONLY redirects (added 2026-12-03): 301s
+from the old Square Online paths (`/product/…`, `/shop/…`, `/about-us`, `/contact-us`, `/home`, all
+59 in `research/fff-sitemap.xml`) to the matching section anchor, so search results and old links
+survive the domain move. Rules are first-match, so the specific `/shop/<category>` ones sit above the
+`/shop/:path*` catch-all. `/contact-us` lands on the footer's `id="contact"`. Keep build settings
+out of that file so the preset stays in charge. The custom domain is NOT attached —
 fabfreshfudge.com still serves the client's old Square Online store.
 
 Production environment variables (see `.env.example`): `SQUARE_ACCESS_TOKEN` (Secret type, the

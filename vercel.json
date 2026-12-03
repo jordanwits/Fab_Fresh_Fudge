@@ -1,0 +1,14 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "redirects": [
+    { "source": "/home", "destination": "/", "permanent": true },
+    { "source": "/about-us", "destination": "/#our-story", "permanent": true },
+    { "source": "/contact-us", "destination": "/#contact", "permanent": true },
+    { "source": "/product/:path*", "destination": "/#shop", "permanent": true },
+    { "source": "/shop/bulk-ordering/:path*", "destination": "/#corporate", "permanent": true },
+    { "source": "/shop/christmas-holiday-gifts/:path*", "destination": "/#build-a-box", "permanent": true },
+    { "source": "/shop/round-tins-1-lb/:path*", "destination": "/#build-a-box", "permanent": true },
+    { "source": "/shop/tasty-trios-2-lbs/:path*", "destination": "/#build-a-box", "permanent": true },
+    { "source": "/shop/:path*", "destination": "/#shop", "permanent": true }
+  ]
+}
