@@ -96,7 +96,10 @@ auto-deploying from `main` of jordanwits/Fab_Fresh_Fudge. The Vite preset builds
 from the old Square Online paths (`/product/…`, `/shop/…`, `/about-us`, `/contact-us`, `/home`, all
 59 in `research/fff-sitemap.xml`) to the matching section anchor, so search results and old links
 survive the domain move. Rules are first-match, so the specific `/shop/<category>` ones sit above the
-`/shop/:path*` catch-all. `/contact-us` lands on the footer's `id="contact"`. Keep build settings
+`/shop/:path*` catch-all. `/contact-us` lands on the footer's `id="contact"`. A hash in the URL on
+first load (`/#shop`) only works because `App.jsx` jumps to it after React renders; the browser's
+own fragment scroll runs before the sections exist. Test that in real Chrome: the Claude desktop
+app's browser pane resets scroll to the top after navigating, so the jump looks broken there. Keep build settings
 out of that file so the preset stays in charge. The custom domain is NOT attached —
 fabfreshfudge.com still serves the client's old Square Online store.
 

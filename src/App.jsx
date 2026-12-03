@@ -55,6 +55,32 @@ export default function App() {
     window.history.replaceState(null, '', window.location.pathname + window.location.hash)
   }, [orderPlaced, clear])
 
+  // Arriving on a section link (/#shop, or an old Square address that
+  // vercel.json redirects to one): the browser looks for the anchor before
+  // React has rendered it, finds nothing and stays at the top. Jump there once
+  // the sections exist, and again after load in case fonts or images moved it,
+  // unless the visitor has started scrolling on their own by then.
+  useEffect(() => {
+    const id = decodeURIComponent(window.location.hash.slice(1))
+    if (!id) return
+    let landedAt = null
+    const jump = () => {
+      const target = document.getElementById(id)
+      if (!target) return
+      target.scrollIntoView({ behavior: 'instant', block: 'start' })
+      landedAt = window.scrollY    }
+    const frame = requestAnimationFrame(jump)
+    const settle = () => {
+      if (landedAt === null || Math.abs(window.scrollY - landedAt) < 2) jump()
+    }
+    if (document.readyState === 'complete') return () => cancelAnimationFrame(frame)
+    window.addEventListener('load', settle, { once: true })
+    return () => {
+      cancelAnimationFrame(frame)
+      window.removeEventListener('load', settle)
+    }
+  }, [])
+
   const addToBox = useCallback((id) => {
     // Single chokepoint for the box, so a sold-out flavor can never land in it
     // no matter which surface asked.
