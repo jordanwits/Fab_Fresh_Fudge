@@ -80,6 +80,14 @@ in both; this repo keeps the original "corner fudge shop" design.
   fills transparency with black) — generated 2026-10-06 from `public/images/Logos/Fab Fresh Color.png`
   (padded square, Lanczos downscale). Regenerate from that logo if it changes. Both
   `index.html` and `admin/index.html` link them.
+- Link previews (2026-12-03): `index.html` carries the description, canonical, Open Graph and
+  `twitter:card` tags. `public/og-image.jpg` (1200x630) is the logo badge on night navy beside the
+  client's own chocolate, mint chocolate and penuchi pecan photos; composed with PIL, so rebuild it
+  the same way if the logo or photos change. The tags need full addresses, so they use
+  `%SITE_URL%`, which the `siteUrl` plugin in `vite.config.js` fills from Vercel's
+  `VERCEL_PROJECT_PRODUCTION_URL` (fab-fresh-fudge.vercel.app now, the custom domain once it is
+  attached). That value is read at BUILD time: after attaching fabfreshfudge.com, redeploy, or
+  the tags keep pointing at vercel.app. The client asked for plain copy with no em dashes.
 - `public/images/` — self-hosted photos: `flavors/` (19 original jpegs) plus
   `flavors/FlavorImages/` (client's 2026-08-10 reshoot — 10 flavors now point here), hero/story/
   corporate shots, client logo in `Logos/Fab Fresh Color.png`
