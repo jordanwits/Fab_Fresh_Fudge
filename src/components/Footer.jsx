@@ -17,7 +17,7 @@ export default function Footer({ season, onRequestQuote }) {
             or under the striped tent at a fair near you.
           </p>
           <div className="footer-social">
-            <a href={CONTACT.instagram} aria-label="Fabulous Fudge on Instagram">
+            <a href={CONTACT.instagram} aria-label="Fab Fresh Fudge on Instagram">
               <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
                 <rect
                   x="3"
@@ -33,7 +33,7 @@ export default function Footer({ season, onRequestQuote }) {
                 <circle cx="17.2" cy="6.8" r="1.3" fill="currentColor" />
               </svg>
             </a>
-            <a href={CONTACT.facebook} aria-label="Fabulous Fudge on Facebook">
+            <a href={CONTACT.facebook} aria-label="Fab Fresh Fudge on Facebook">
               <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
                 <path
                   d="M14 8.5V7c0-.8.7-1.5 1.5-1.5H17V2.5h-2.5A4.5 4.5 0 0 0 10 7v1.5H7.5V12H10v9.5h4V12h2.5l.5-3.5h-3Z"
@@ -72,7 +72,7 @@ export default function Footer({ season, onRequestQuote }) {
       </div>
 
       <div className="container footer-base">
-        <p>© {new Date().getFullYear()} Fabulous Fudge · fabfreshfudge.com</p>
+        <p>© {new Date().getFullYear()} Fab Fresh Fudge · fabfreshfudge.com</p>
         <p>
           Site by <a href="https://westwavecreative.com">West Wave Creative</a>
         </p>
