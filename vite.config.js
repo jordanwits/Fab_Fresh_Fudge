@@ -3,6 +3,7 @@ import react from '@vitejs/plugin-react'
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
+import seo from './scripts/seo.mjs'
 
 /**
  * Dev-only stand-in for the Vercel functions in api/.
@@ -137,30 +138,9 @@ function focalBake() {
   }
 }
 
-/**
- * Fills `%SITE_URL%` in index.html with the site's full address (no trailing
- * slash) for the canonical link and the link-preview tags, which need full
- * addresses. On Vercel that is VERCEL_PROJECT_PRODUCTION_URL, a system variable
- * set on every build: fab-fresh-fudge.vercel.app until a custom domain is
- * attached, then that domain, with no code change. Anywhere else (local
- * builds, dev) it falls back to the real domain.
- */
-function siteUrl() {
-  const host = process.env.VERCEL_PROJECT_PRODUCTION_URL || 'fabfreshfudge.com'
-  const url = `https://${host.replace(/^https?:\/\//, '').replace(/\/+$/, '')}`
-  return {
-    name: 'site-url',
-    // 'pre': Vite parses <link href> during its own HTML step and throws on a
-    // bare `%SITE_URL%`, so the address has to be in place before that.
-    transformIndexHtml: {
-      order: 'pre',
-      handler: (html) => html.replaceAll('%SITE_URL%', url),
-    },
-  }
-}
-
 export default defineConfig({
-  plugins: [react(), focalBake(), apiDev(), siteUrl()],
+  // seo(): %SITE_URL%, JSON-LD, robots.txt and sitemap.xml. See scripts/seo.mjs.
+  plugins: [react(), focalBake(), apiDev(), seo()],
   server: {
     port: Number(process.env.PORT) || 5173,
   },

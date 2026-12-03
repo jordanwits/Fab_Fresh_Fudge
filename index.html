@@ -9,10 +9,13 @@
       content="Handmade fudge from the Ragle family in Northern California. Real butter, real cream and real Mexican vanilla, shipped to your door."
     />
     <!-- Link previews (Facebook, Instagram, iMessage, Slack, X). %SITE_URL% is
-         filled in at build time by the siteUrl plugin in vite.config.js; these
-         tags need full addresses. og-image.jpg is 1200x630. -->
+         filled in at build time by scripts/seo.mjs, which also adds the JSON-LD
+         block before </head>; these tags need full addresses.
+         og-image.jpg is 1200x630. -->
     <link rel="canonical" href="%SITE_URL%/" />
+    <meta name="theme-color" content="#10223c" />
     <meta property="og:type" content="website" />
+    <meta property="og:locale" content="en_US" />
     <meta property="og:site_name" content="Fab Fresh Fudge" />
     <meta property="og:title" content="Fab Fresh Fudge" />
     <meta

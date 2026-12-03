@@ -84,10 +84,20 @@ in both; this repo keeps the original "corner fudge shop" design.
   `twitter:card` tags. `public/og-image.jpg` (1200x630) is the logo badge on night navy beside the
   client's own chocolate, mint chocolate and penuchi pecan photos; composed with PIL, so rebuild it
   the same way if the logo or photos change. The tags need full addresses, so they use
-  `%SITE_URL%`, which the `siteUrl` plugin in `vite.config.js` fills from Vercel's
+  `%SITE_URL%`, which the `seo()` plugin (`scripts/seo.mjs`) fills from Vercel's
   `VERCEL_PROJECT_PRODUCTION_URL` (fab-fresh-fudge.vercel.app now, the custom domain once it is
   attached). That value is read at BUILD time: after attaching fabfreshfudge.com, redeploy, or
   the tags keep pointing at vercel.app. The client asked for plain copy with no em dashes.
+- SEO (2026-12-03), all in `scripts/seo.mjs`, built from the published snapshot so it
+  can't drift from the page: a JSON-LD `@graph` in the public page head (Organization with an
+  OfferCatalog of every flavor at the current square price and stock, plus WebSite), and
+  `robots.txt` + `sitemap.xml` emitted into `dist/`. robots blocks `/admin/` and `/api/` but
+  ALLOWS `/api/photo`, because dashboard-uploaded flavor photos are served from there. The
+  sitemap is one URL (the site is one page) with every flavor photo as an image entry.
+  Deliberately NOT marked up: per-flavor `Product` rich results (Google wants one product per
+  page) and `Event` for shows (the family attends them as a vendor, they don't run them).
+  The page is still rendered in the browser, so its text isn't in the initial HTML: Google
+  renders it, other crawlers may not. Prerendering would fix that; not done.
 - `public/images/` — self-hosted photos: `flavors/` (19 original jpegs) plus
   `flavors/FlavorImages/` (client's 2026-08-10 reshoot — 10 flavors now point here), hero/story/
   corporate shots, client logo in `Logos/Fab Fresh Color.png`
