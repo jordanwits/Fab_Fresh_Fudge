@@ -153,10 +153,14 @@ export default function seo() {
         // Matched on the file, not ctx.path: dev reports `/` where build says `/index.html`.
         if (!/[\\/]admin[\\/]index\.html$/.test(ctx.filename)) {
           const ld = structuredData(site, await loadContent(root))
-          out = out.replace(
-            '</head>',
-            `    <script type="application/ld+json">${ld}</script>\n  </head>`
-          )
+          // The LAST </head>: a comment earlier in the head may mention the tag,
+          // and inserting there once hid the whole block inside that comment.
+          const at = out.lastIndexOf('</head>')
+          if (at === -1) throw new Error('seo: index.html has no </head>')
+          out =
+            out.slice(0, at) +
+            `  <script type="application/ld+json">${ld}</script>\n  ` +
+            out.slice(at)
         }
         return out
       },
