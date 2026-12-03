@@ -21,6 +21,7 @@ const DEV_API = [
   { path: '/api/quote', module: '/server/quote.js', handler: 'handleQuote' },
   { path: '/api/photo', module: '/server/photo.js', handler: 'handlePhoto' },
   { path: '/api/publish', module: '/server/publish.js', handler: 'handlePublish' },
+  { path: '/api/square-webhook', module: '/server/orderEmail.js', handler: 'handleSquareWebhook' },
 ]
 
 function apiDev() {
@@ -42,6 +43,7 @@ function apiDev() {
               headers: {
                 'content-type': req.headers['content-type'] || '',
                 authorization: req.headers.authorization || '',
+                'x-square-hmacsha256-signature': req.headers['x-square-hmacsha256-signature'] || '',
               },
               body: hasBody ? Buffer.concat(chunks) : undefined,
             })

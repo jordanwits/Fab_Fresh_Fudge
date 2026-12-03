@@ -150,7 +150,9 @@ store ships from), Redding Mall `L9NRMTK7SGZAH`.
   in `admin.css` and was NOT changed. Don't reintroduce the earlier pistachio palette.
 - Client hard constraints: clean but never empty (no big white space), no clutter, no flowery/script
   fonts, lean nav, no clashing brights.
-- Naming is unresolved: the logo reads "Fab Fresh Fudge" but site title/copy still says "Fabulous Fudge".
+- The company name is FAB FRESH FUDGE (Jordan, 2026-12-03). The footer was the last place
+  the site said "Fabulous Fudge"; the structured data keeps it only as `alternateName`, since
+  the Square account and older listings still use it.
 - README's "hot-linked from the Square CDN" note is stale — flavor photos are self-hosted in
   `public/images/flavors/`.
 - All 30 flavor photos were compressed on 2026-08-10: long edge 1400px, mozjpeg q80 (51.2 MB -> 5.6 MB).
@@ -248,6 +250,27 @@ store ships from), Redding Mall `L9NRMTK7SGZAH`.
   lists uploads (REST `runQuery` projection, no bytes) ahead of the committed photos.
   Unused uploads older than a day are deleted on sign-in (`sweepPhotos`) — never sooner,
   because a replaced photo stays on the live site until the next publish lands.
+
+### Order emails (added 2026-12-03)
+
+- `server/orderEmail.js` + `api/square-webhook.js`: Square's webhook calls
+  `POST /api/square-webhook` for EVERY payment on the account (market and mall sales too).
+  It verifies Square's signature, keeps payments whose `note` is checkout's
+  `PAYMENT_NOTE` and whose status is APPROVED/COMPLETED/PENDING, reads the order, and emails
+  the shop through RESEND (not Web3Forms: its free plan refuses server-side calls, and
+  Vercel has no fixed IP to allow-list). Setup and variables are in `.env.example`.
+- One email per order is enforced by CLAIMING the Square order: a metadata write
+  (`website_order_emailed`) carrying the order's `version`, so of two simultaneous events
+  only one wins (the other gets VERSION_MISMATCH). Both payment.created and payment.updated
+  are handled because the Sandbox panel only reported payment.updated for a payment-link
+  checkout, and payment.updated repeats later for fees and refunds. A failed send sets the
+  flag to `retry` (clearing it with `fields_to_clear` gave Square INTERNAL_SERVER_ERROR) and
+  answers 502 so Square redelivers. If the order can't be read, the email still goes out
+  from the payment alone, unclaimed.
+- Verified 2026-12-03 against a real Sandbox payment (claim, release, two-at-once, late
+  event) with the email step stubbed. NOT yet exercised: a real Resend send, a real Square
+  webhook delivery, and a production order (which also shows whether the address comes
+  through; the Sandbox panel collects none and sends display_name as " ").
 
 ### Checkout gotchas
 

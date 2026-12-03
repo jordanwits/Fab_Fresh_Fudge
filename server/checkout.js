@@ -31,13 +31,20 @@ import {
 /** Pinned so a Square release can't change behavior underneath a live store. */
 export const SQUARE_VERSION = '2026-08-19'
 
-const SQUARE_HOSTS = {
+export const SQUARE_HOSTS = {
   production: 'https://connect.squareup.com',
   sandbox: 'https://connect.squareupsandbox.com',
 }
 
 const MAX_BODY_CHARS = 16_000
 const SQUARE_TIMEOUT_MS = 15_000
+
+/**
+ * Square copies this onto the payment. server/orderEmail.js uses it to tell a
+ * website order from a sale rung up at a market or the mall, so change both
+ * together or order emails stop.
+ */
+export const PAYMENT_NOTE = 'Online order from the website'
 
 /** Where Square sends the buyer after paying. App.jsx watches for it. */
 export const ORDER_PLACED_PATH = '/?order=placed'
@@ -108,11 +115,11 @@ export function buildPaymentLinkRequest(lines, { locationId, redirectUrl, idempo
       },
       ...(shipping > 0 && { shipping_fee: { name: 'Shipping', charge: money(shipping) } }),
     },
-    payment_note: 'Online order from the website',
+    payment_note: PAYMENT_NOTE,
   }
 }
 
-function readConfig(env) {
+export function readConfig(env) {
   const token = env.SQUARE_ACCESS_TOKEN?.trim()
   const locationId = env.SQUARE_LOCATION_ID?.trim()
   if (!token || !locationId) return null
