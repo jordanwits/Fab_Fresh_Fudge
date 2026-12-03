@@ -1,5 +1,6 @@
 import React from 'react'
 import ReactDOM from 'react-dom/client'
+import { Analytics } from '@vercel/analytics/react'
 import App from './App.jsx'
 import FocalTool from './FocalTool.jsx'
 import './styles.css'
@@ -10,5 +11,16 @@ import './styles.css'
 const focalMode = new URLSearchParams(window.location.search).has('focal')
 
 ReactDOM.createRoot(document.getElementById('root')).render(
-  <React.StrictMode>{focalMode ? <FocalTool /> : <App />}</React.StrictMode>
+  <React.StrictMode>
+    {focalMode ? (
+      <FocalTool />
+    ) : (
+      <>
+        <App />
+        {/* Vercel Web Analytics: cookieless page views. Public site only;
+            the /admin/ entry deliberately doesn't load it. */}
+        <Analytics />
+      </>
+    )}
+  </React.StrictMode>
 )

@@ -45,6 +45,11 @@ in both; this repo keeps the original "corner fudge shop" design.
     `apiDev` plugin mounts every handler in `DEV_API` during `npm run dev`
   - `src/components/QuoteForm.jsx` + `server/quote.js` + `api/quote.js` — the out-of-season
     shipping quote form, emailed to the shop via Web3Forms (`WEB3FORMS_ACCESS_KEY`)
+- Vercel Web Analytics (added 2026-12-03): `<Analytics />` from `@vercel/analytics/react`,
+  mounted in `src/main.jsx` for the PUBLIC site only (the admin entry doesn't load it).
+  Cookieless, so no consent banner. It only records once Web Analytics is enabled on the
+  Vercel project; in dev it logs to the console and sends nothing. The old Square Online
+  site had no analytics or pixels configured, so nothing else needed carrying over.
 - `src/styles.css` — ALL styling and the design tokens for the PUBLIC SITE in this one file
   (no CSS Modules). The admin has its own stylesheet; see below.
 - `admin/index.html` + `src/admin/` — the staff dashboard, a second Vite entry (added
