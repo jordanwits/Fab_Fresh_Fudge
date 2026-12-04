@@ -267,6 +267,14 @@ store ships from), Redding Mall `L9NRMTK7SGZAH`.
   flag to `retry` (clearing it with `fields_to_clear` gave Square INTERNAL_SERVER_ERROR) and
   answers 502 so Square redelivers. If the order can't be read, the email still goes out
   from the payment alone, unclaimed.
+- Set up 2026-12-04: Resend account owned by fabfreshfudge@gmail.com (so the shared
+  `onboarding@resend.dev` sender works; no domain verified, `ORDER_EMAIL_TO/FROM` unset), send-only
+  key "Fab Fresh Fudge website" in Vercel Production as `RESEND_API_KEY`. Square Production webhook
+  "Website order emails" on the Fab Fresh Fudge Website app -> `https://fab-fresh-fudge.vercel.app/api/square-webhook`,
+  payment.created + payment.updated, API version 2026-09-16. Once the custom domain is attached,
+  update that URL (Square signs URL + body) or set `SQUARE_WEBHOOK_URL`. Checked 2026-12-04:
+  an unsigned POST gets 401 `bad_signature`, and the console's "Send test event" got 200 (signature
+  accepted, ignored as not a website order).
 - Verified 2026-12-03 against a real Sandbox payment (claim, release, two-at-once, late
   event) with the email step stubbed. NOT yet exercised: a real Resend send, a real Square
   webhook delivery, and a production order (which also shows whether the address comes
