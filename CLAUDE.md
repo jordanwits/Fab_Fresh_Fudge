@@ -127,8 +127,14 @@ Bryan Ragle) and its DNS is edited in Square Online -> Website -> Domains -> Man
 (nameservers are register.com's). Records now: A `@` 216.198.79.1, CNAME `www`
 78d3dda36504127d.vercel-dns-017.com (both from Vercel's Domains page), HTTP302 `mail` -> Gmail,
 and the five Google MX records (untouched; keep them). The old wildcard `A *` to the Square Online
-server (199.34.228.191) was deleted. Rolling back = A `@` and A `www` to 199.34.228.191. The old
-Square Online site is still "connected" to the domain in Square and has online ordering off.
+server (199.34.228.191) was deleted. Rolling back = A `@` and A `www` to 199.34.228.191.
+The client's Square Online PLUS plan ($348/yr) was downgraded to FREE on 2026-12-05 (Jordan's
+go-ahead); it takes effect 2026-12-06, when Square disconnects the domain from the old Square
+Online site (it moves to fabfreshfudge-6b1463184378d.square.site; online ordering was already
+off). The domain registration is billed separately ($19.95/yr, "Custom Domain with Whois
+Protect", paid through 2027-12-06) and must be KEPT. If Square ever rewrites the DNS records
+after that disconnect, put back the records above. Moving the domain to an independent
+registrar would end the dependence on Square Online; not done.
 
 Production environment variables (see `.env.example`): `SQUARE_ACCESS_TOKEN` (Secret type, the
 client's production token, entered by Jordan — Claude never handles Square tokens),
