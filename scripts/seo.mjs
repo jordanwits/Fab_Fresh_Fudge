@@ -9,10 +9,9 @@
  * - robots.txt and sitemap.xml are emitted into dist/ on build.
  *
  * The address comes from Vercel's VERCEL_PROJECT_PRODUCTION_URL, a system
- * variable on every Vercel build: fab-fresh-fudge.vercel.app until a custom
- * domain is attached, then that domain. It is read at BUILD time, so after
- * attaching fabfreshfudge.com the site needs a redeploy. Local builds fall
- * back to the real domain.
+ * variable on every Vercel build: the project's production domain,
+ * www.fabfreshfudge.com. It is read at BUILD time, so a change of production
+ * domain needs a redeploy. Local builds fall back to the same address.
  */
 import fs from 'node:fs'
 import path from 'node:path'
@@ -29,7 +28,7 @@ const SOCIAL = [
 ]
 
 function siteUrlFromEnv() {
-  const host = process.env.VERCEL_PROJECT_PRODUCTION_URL || 'fabfreshfudge.com'
+  const host = process.env.VERCEL_PROJECT_PRODUCTION_URL || 'www.fabfreshfudge.com'
   return `https://${host.replace(/^https?:\/\//, '').replace(/\/+$/, '')}`
 }
 

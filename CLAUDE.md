@@ -85,9 +85,9 @@ in both; this repo keeps the original "corner fudge shop" design.
   client's own chocolate, mint chocolate and penuchi pecan photos; composed with PIL, so rebuild it
   the same way if the logo or photos change. The tags need full addresses, so they use
   `%SITE_URL%`, which the `seo()` plugin (`scripts/seo.mjs`) fills from Vercel's
-  `VERCEL_PROJECT_PRODUCTION_URL` (fab-fresh-fudge.vercel.app now, the custom domain once it is
-  attached). That value is read at BUILD time: after attaching fabfreshfudge.com, redeploy, or
-  the tags keep pointing at vercel.app. The client asked for plain copy with no em dashes.
+  `VERCEL_PROJECT_PRODUCTION_URL` (www.fabfreshfudge.com since 2026-12-05). That value is read at
+  BUILD time, so any change of production domain needs a redeploy. The client asked for plain
+  copy with no em dashes.
 - SEO (2026-12-03), all in `scripts/seo.mjs`, built from the published snapshot so it
   can't drift from the page: a JSON-LD `@graph` in the public page head (Organization with an
   OfferCatalog of every flavor at the current square price and stock, plus WebSite), and
@@ -108,8 +108,7 @@ in both; this repo keeps the original "corner fudge shop" design.
 
 ## Deployment
 
-LIVE on Vercel since 2026-09-28: project `fab-fresh-fudge`, https://fab-fresh-fudge.vercel.app,
-auto-deploying from `main` of jordanwits/Fab_Fresh_Fudge. The Vite preset builds `dist/` and
+LIVE on Vercel since 2026-09-28: project `fab-fresh-fudge`, auto-deploying from `main` of jordanwits/Fab_Fresh_Fudge. The Vite preset builds `dist/` and
 `api/checkout.js` becomes the function. `vercel.json` holds ONLY redirects (added 2026-12-03): 301s
 from the old Square Online paths (`/product/…`, `/shop/…`, `/about-us`, `/contact-us`, `/home`, all
 59 in `research/fff-sitemap.xml`) to the matching section anchor, so search results and old links
@@ -118,8 +117,18 @@ survive the domain move. Rules are first-match, so the specific `/shop/<category
 first load (`/#shop`) only works because `App.jsx` jumps to it after React renders; the browser's
 own fragment scroll runs before the sections exist. Test that in real Chrome: the Claude desktop
 app's browser pane resets scroll to the top after navigating, so the jump looks broken there. Keep build settings
-out of that file so the preset stays in charge. The custom domain is NOT attached —
-fabfreshfudge.com still serves the client's old Square Online store.
+out of that file so the preset stays in charge.
+
+DOMAIN (moved 2026-12-05): the site is https://www.fabfreshfudge.com. The bare fabfreshfudge.com
+308-redirects to www (Vercel domain setting). The fab-fresh-fudge.vercel.app domain was REMOVED
+from the project on purpose (Jordan: use the real domain only), so it answers 404; never point
+anything at it. The domain is registered THROUGH SQUARE ONLINE (renews 2027-12-06; registrant
+Bryan Ragle) and its DNS is edited in Square Online -> Website -> Domains -> Manage domain
+(nameservers are register.com's). Records now: A `@` 216.198.79.1, CNAME `www`
+78d3dda36504127d.vercel-dns-017.com (both from Vercel's Domains page), HTTP302 `mail` -> Gmail,
+and the five Google MX records (untouched; keep them). The old wildcard `A *` to the Square Online
+server (199.34.228.191) was deleted. Rolling back = A `@` and A `www` to 199.34.228.191. The old
+Square Online site is still "connected" to the domain in Square and has online ordering off.
 
 Production environment variables (see `.env.example`): `SQUARE_ACCESS_TOKEN` (Secret type, the
 client's production token, entered by Jordan — Claude never handles Square tokens),
@@ -270,9 +279,10 @@ store ships from), Redding Mall `L9NRMTK7SGZAH`.
 - Set up 2026-12-04: Resend account owned by fabfreshfudge@gmail.com (so the shared
   `onboarding@resend.dev` sender works; no domain verified, `ORDER_EMAIL_TO/FROM` unset), send-only
   key "Fab Fresh Fudge website" in Vercel Production as `RESEND_API_KEY`. Square Production webhook
-  "Website order emails" on the Fab Fresh Fudge Website app -> `https://fab-fresh-fudge.vercel.app/api/square-webhook`,
-  payment.created + payment.updated, API version 2026-09-16. Once the custom domain is attached,
-  update that URL (Square signs URL + body) or set `SQUARE_WEBHOOK_URL`. Checked 2026-12-04:
+  "Website order emails" on the Fab Fresh Fudge Website app -> `https://www.fabfreshfudge.com/api/square-webhook`
+  (moved from vercel.app 2026-12-05; it MUST be www, because the bare domain redirects and Square
+  signs URL + body), payment.created + payment.updated, API version 2026-09-16.
+  `SQUARE_WEBHOOK_URL` is unset, so the handler checks against the address it was called on. Checked 2026-12-04:
   an unsigned POST gets 401 `bad_signature`, and the console's "Send test event" got 200 (signature
   accepted, ignored as not a website order).
 - Verified 2026-12-03 against a real Sandbox payment (claim, release, two-at-once, late
