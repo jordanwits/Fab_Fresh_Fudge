@@ -367,9 +367,9 @@ store ships from), Redding Mall `L9NRMTK7SGZAH`.
   the `VITE_FIREBASE_*` vars (`.env.example`) — public by design. Locally they live in
   `.env.local`; Vercel Production needs the same six; Preview deliberately has none, so
   previews run the sample-data demo and can't touch real data.
-- SECURITY IS `firestore.rules`, published in the console (current version 2026-10-06
-  1:41 PM: adds `photos` and `settings/edits`; the repo file also has `settings/comingSoon`
-  since 2026-12-05, which must be pasted in too) — the adapter's checks are courtesy only. Public read on
+- SECURITY IS `firestore.rules`, published in the console (current version 2026-12-05:
+  adds `settings/comingSoon`; checked after publishing with anonymous REST: read allowed,
+  write 403) — the adapter's checks are courtesy only. Public read on
   flavors/events/packages/pricing/comingSoon/photos;
   writes only for uids with a doc in `admins/{uid}` (`{ email, name }`), which only the
   console can write. Verified 2026-10-06 with anonymous REST calls (read 200, every write
