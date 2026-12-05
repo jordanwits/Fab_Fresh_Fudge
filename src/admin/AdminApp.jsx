@@ -10,6 +10,7 @@ import FlavorsScreen from './screens/FlavorsScreen.jsx'
 import EventsScreen from './screens/EventsScreen.jsx'
 import PackagesScreen from './screens/PackagesScreen.jsx'
 import PricingScreen from './screens/PricingScreen.jsx'
+import ComingSoonScreen from './screens/ComingSoonScreen.jsx'
 import Button from './ui/Button.jsx'
 import Icon from './ui/Icon.jsx'
 
@@ -69,6 +70,7 @@ function BootSplash() {
 
 const SCREENS = {
   flavors: FlavorsScreen,
+  'coming-soon': ComingSoonScreen,
   events: EventsScreen,
   packages: PackagesScreen,
   pricing: PricingScreen,

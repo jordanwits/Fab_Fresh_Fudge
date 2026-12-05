@@ -27,6 +27,7 @@ export function DataProvider({ children }) {
   const [events, setEvents] = useState([])
   const [packages, setPackages] = useState([])
   const [pricing, setPricing] = useState(null)
+  const [comingSoon, setComingSoon] = useState(null)
   const [loading, setLoading] = useState(true)
   const [loadError, setLoadError] = useState(null)
 
@@ -34,16 +35,19 @@ export function DataProvider({ children }) {
     setLoading(true)
     setLoadError(null)
     try {
-      const [nextFlavors, nextEvents, nextPackages, nextPricing] = await Promise.all([
-        backend.flavors.list(),
-        backend.events.list(),
-        backend.packages.list(),
-        backend.pricing.get(),
-      ])
+      const [nextFlavors, nextEvents, nextPackages, nextPricing, nextComingSoon] =
+        await Promise.all([
+          backend.flavors.list(),
+          backend.events.list(),
+          backend.packages.list(),
+          backend.pricing.get(),
+          backend.comingSoon.get(),
+        ])
       setFlavors(nextFlavors)
       setEvents(nextEvents)
       setPackages(nextPackages)
       setPricing(nextPricing)
+      setComingSoon(nextComingSoon)
     } catch (err) {
       setLoadError(err?.message || "Couldn't load your content.")
     } finally {
@@ -285,6 +289,22 @@ export function DataProvider({ children }) {
     [toast, changed]
   )
 
+  // --- coming soon ---------------------------------------------------------
+
+  const updateComingSoon = useCallback(
+    async (flavors) => {
+      const saved = await backend.comingSoon.update({ flavors })
+      changed()
+      setComingSoon(saved)
+      toast.success(
+        'Coming soon list saved',
+        backend.feedsSite ? 'Publish to put it on the website.' : 'The new list is stored.'
+      )
+      return saved
+    },
+    [toast, changed]
+  )
+
   // --- dev -----------------------------------------------------------------
 
   const resetSampleData = useCallback(async () => {
@@ -302,10 +322,12 @@ export function DataProvider({ children }) {
       events,
       packages,
       pricing,
+      comingSoon,
       loading,
       loadError,
       refresh,
       updatePricing,
+      updateComingSoon,
       createFlavor,
       updateFlavor,
       deleteFlavor,
@@ -326,10 +348,12 @@ export function DataProvider({ children }) {
       events,
       packages,
       pricing,
+      comingSoon,
       loading,
       loadError,
       refresh,
       updatePricing,
+      updateComingSoon,
       createFlavor,
       updateFlavor,
       deleteFlavor,

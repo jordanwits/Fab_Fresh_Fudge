@@ -14,6 +14,8 @@
  *   events/{auto}         ShowEvent minus `id`
  *   packages/{auto}       CorporatePackage minus `id`, plus `sortOrder`
  *   settings/pricing      Pricing
+ *   settings/comingSoon   { flavors: string[] } -- the note under the case;
+ *                         absent until first saved (built-in list stands in)
  *   settings/meta         { seededAt, seededBy } -- marks the one-time import
  *   settings/edits        { lastEditAt, by } -- stamped on every save; newer
  *                         than the live site's builtAt = unpublished changes
@@ -57,6 +59,7 @@ import { AuthError, DataError } from './errors.js'
 import { PHOTO_LIBRARY, seedData } from './seed.js'
 import { isSlug } from '../lib/slug.js'
 import { parsePrice, validatePricing } from '../lib/price.js'
+import { validateComingSoon } from '../lib/comingSoon.js'
 import { byDate } from '../lib/eventDate.js'
 import { formatBytes, isSupportedImage, MAX_UPLOAD_BYTES, photoBlobs } from '../lib/image.js'
 import { photoIdFrom, photoUrl } from '../lib/photo.js'
@@ -254,6 +257,7 @@ function ensureSeeded(email) {
       )
       data.events.forEach((e) => tx.set(doc(collection(db, 'events')), toStored(e)))
       tx.set(doc(db, 'settings', 'pricing'), data.pricing)
+      tx.set(doc(db, 'settings', 'comingSoon'), data.comingSoon)
       tx.set(metaRef, { seededAt: serverTimestamp(), seededBy: email || null })
     }).catch((err) => {
       seeding = null // let the next sign-in try again
@@ -471,6 +475,28 @@ export const firebaseAdapter = {
           shippingFee: parsePrice(next.shippingFee),
         }
         await setDoc(target, clean)
+        return clean
+      }),
+  },
+
+  /**
+   * The "Coming soon" note: { flavors: string[] } in settings/comingSoon.
+   * No doc yet means nobody has saved the screen, so the built-in list is what
+   * the site publishes -- and what this returns.
+   */
+  comingSoon: {
+    get: () =>
+      guard(async () => {
+        const snap = await getDoc(doc(fb().db, 'settings', 'comingSoon'))
+        return snap.exists() ? { flavors: snap.data().flavors ?? [] } : seedData().comingSoon
+      }),
+
+    update: ({ flavors }) =>
+      guard(async () => {
+        const problem = validateComingSoon(flavors)
+        if (problem) throw new DataError(problem)
+        const clean = { flavors: [...flavors] }
+        await setDoc(doc(fb().db, 'settings', 'comingSoon'), clean)
         return clean
       }),
   },

@@ -24,7 +24,11 @@ export const CATEGORIES = [
 
 export const FLAVORS = CONTENT.flavors
 
-export const flavorById = (id) => FLAVORS.find((f) => f.id === id)
+// The "Coming soon" note under the case: plain names from the dashboard's
+// Coming Soon screen, not flavor ids. Empty hides the note.
+export const COMING_SOON = CONTENT.comingSoon ?? []
+
+export const flavorById =(id) => FLAVORS.find((f) => f.id === id)
 
 // Sold-out flavors stay in the list but sink below the in-stock ones so the
 // case leads with what can actually be bought. Array#sort is stable, so the

@@ -2,8 +2,8 @@
  * Publish step: snapshot the dashboard's content into the site.
  *
  * Runs before every `npm run build` and `npm run dev` (the prebuild/predev
- * scripts). Reads flavors, shows, gift packages and prices from Firestore and
- * writes:
+ * scripts). Reads flavors, shows, gift packages, prices and the coming-soon
+ * list from Firestore and writes:
  *
  *   src/data/generated/content.js   what src/data/{flavors,site,checkout}.js
  *                                   export. The browser bundle AND the checkout
@@ -32,6 +32,7 @@ import { fileURLToPath } from 'node:url'
 import { loadEnv } from 'vite'
 import { seedData } from '../src/admin/backend/seed.js'
 import { validatePricing } from '../src/admin/lib/price.js'
+import { validateComingSoon } from '../src/admin/lib/comingSoon.js'
 import { byDate } from '../src/admin/lib/eventDate.js'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
@@ -119,6 +120,7 @@ function builtIn() {
     events: seed.events.sort(byDate),
     packages: seed.packages,
     pricing: seed.pricing,
+    comingSoon: seed.comingSoon.flavors,
   }
 }
 
@@ -129,15 +131,30 @@ async function fromFirestore() {
   const pricingDoc = await firestore('settings/pricing')
   if (!pricingDoc) return null
 
-  const [flavors, events, packages] = await Promise.all([
+  const [flavors, events, packages, comingSoonDoc] = await Promise.all([
     collection('flavors'),
     collection('events'),
     collection('packages'),
+    // Absent until someone first saves the Coming Soon screen: the built-in
+    // list stands in, the same one that screen opens on. A 403 means the
+    // console's rules predate this doc; that is worth a warning, not a failed
+    // publish of everything else.
+    firestore('settings/comingSoon').catch((err) => {
+      if (!/HTTP 403/.test(err.message)) throw err
+      console.warn('[content] settings/comingSoon is not publicly readable (publish firestore.rules) -- using the built-in list.')
+      return null
+    }),
   ])
 
   const pricing = fields(pricingDoc.fields)
   const problems = Object.values(validatePricing(pricing))
   if (problems.length) throw new Error(`settings/pricing is not valid: ${problems.join(' ')}`)
+
+  const comingSoon = comingSoonDoc
+    ? (fields(comingSoonDoc.fields).flavors ?? [])
+    : seedData().comingSoon.flavors
+  const comingSoonProblem = validateComingSoon(comingSoon)
+  if (comingSoonProblem) throw new Error(`settings/comingSoon is not valid: ${comingSoonProblem}`)
 
   for (const f of flavors) {
     if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(f.id) || !f.name) {
@@ -154,6 +171,7 @@ async function fromFirestore() {
       boxPrice: pricing.boxPrice,
       shippingFee: pricing.shippingFee,
     },
+    comingSoon,
   }
 }
 
@@ -205,6 +223,7 @@ fs.writeFileSync(VERSION_FILE, `${JSON.stringify({ builtAt, source })}\n`, 'utf8
 log(
   `${source}: ${content.flavors.length} flavors${hiddenFlavors ? ` (${hiddenFlavors} hidden)` : ''}, ` +
     `${content.events.length} shows, ` +
-    `${content.packages.length} gift packages, $${content.pricing.squarePrice} / ` +
+    `${content.packages.length} gift packages, ${content.comingSoon.length} coming soon, ` +
+    `$${content.pricing.squarePrice} / ` +
     `$${content.pricing.boxPrice} / $${content.pricing.shippingFee} shipping.`
 )

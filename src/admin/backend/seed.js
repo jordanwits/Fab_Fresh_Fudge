@@ -11,6 +11,7 @@
 
 import {
   BOX_PRICE,
+  COMING_SOON,
   CORPORATE_TIERS,
   EVENTS,
   FLAVORS,
@@ -94,6 +95,8 @@ export function seedData() {
     // Seeded from what the site is actually charging today, so the screen
     // opens on the truth rather than on a guess.
     pricing: { squarePrice: SQUARE_PRICE, boxPrice: BOX_PRICE, shippingFee: SHIPPING_FEE },
+    // The note under the flavor case: plain names, not flavor ids.
+    comingSoon: { flavors: [...COMING_SOON] },
     events: EVENTS.map((e, i) => {
       const dates = EVENT_SEED_DATES[i] || { startDate: '', endDate: '' }
       return {

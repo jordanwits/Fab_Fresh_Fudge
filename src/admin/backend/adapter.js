@@ -50,8 +50,13 @@
  *   get()                -> Promise<Pricing>
  *   update(patch)        -> Promise<Pricing>    validates; throws DataError
  *
+ * backend.comingSoon
+ *   get()                -> Promise<{ flavors: string[] }>
+ *   update({ flavors })  -> Promise<{ flavors: string[] }>  validates
+ *                                                (lib/comingSoon.js); throws DataError
+ *
  * backend.media
- *   upload(file)         -> Promise<{ url }>    url is whatever <img src> needs
+ *   upload(file)        -> Promise<{ url }>    url is whatever <img src> needs
  *   library()            -> Promise<string[]>   already-available image paths
  *
  * backend.publish                   optional; Firebase only (see PublishContext)

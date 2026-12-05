@@ -20,6 +20,18 @@ export const BOX_PRICE = 35
 /** Flat shipping per order, in dollars. 0 drops the shipping line entirely. */
 export const SHIPPING_FEE = 12
 
+// The "Coming soon" note under the flavor case (the client's 2026-12-01 list).
+// Edited on the dashboard's Coming Soon screen; this is only the starting copy.
+export const COMING_SOON = [
+  'Dark Chocolate',
+  'Dark Chocolate Raspberry',
+  'Dark Chocolate Lemon',
+  'Caramel Macchiato',
+  'Maple Pecan',
+  'Mint Mocha',
+  'Salted Caramel',
+]
+
 export const FLAVORS = [
   {
     id: 'dark-chocolate-raspberry',

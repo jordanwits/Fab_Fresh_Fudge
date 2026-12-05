@@ -23,6 +23,7 @@ import ConfirmDialog from '../ui/ConfirmDialog.jsx'
 
 const NAV = [
   { route: 'flavors', label: 'Flavors', icon: 'image', blurb: 'The flavor case' },
+  { route: 'coming-soon', label: 'Coming Soon', icon: 'sparkle', blurb: 'Flavors on the way' },
   { route: 'events', label: 'Shows', icon: 'calendar', blurb: 'Upcoming schedule' },
   { route: 'packages', label: 'Corporate Gifts', icon: 'gift', blurb: 'Gift packages' },
   { route: 'pricing', label: 'Pricing', icon: 'tag', blurb: 'What things cost' },
@@ -270,7 +271,7 @@ function RailBody({ route, counts, onNavigate, onSignOut, onReset, user, resetti
 
 export default function Shell({ route, children }) {
   const { user, signOut } = useAuth()
-  const { flavors, events, packages, resetSampleData } = useData()
+  const { flavors, events, packages, comingSoon, resetSampleData } = useData()
   const toast = useToast()
 
   const [navOpen, setNavOpen] = useState(false)
@@ -281,6 +282,7 @@ export default function Shell({ route, children }) {
     flavors: flavors.length,
     events: events.length,
     packages: packages.length,
+    'coming-soon': comingSoon ? comingSoon.flavors.length : null,
   }
   const current = NAV.find((n) => n.route === route) || NAV[0]
 

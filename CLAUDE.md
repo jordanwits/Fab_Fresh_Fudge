@@ -74,7 +74,7 @@ in both; this repo keeps the original "corner fudge shop" design.
   - `lib/` — `useDragSort` (reorder-by-drag, no library), `eventDate`, `slug`, `image`,
     `router`, `useClosing`, `price` (parse/validate money, used by the screen AND the adapter)
   - `screens/` — Login, Shell, FlavorsScreen + FlavorEditor, EventsScreen + EventEditor,
-    PackagesScreen + PackageEditor, PricingScreen, ImageField
+    PackagesScreen + PackageEditor, PricingScreen, ComingSoonScreen, ImageField
   - `admin.css` — ALL admin styling and its own token set (prefixed `--a-*`)
 - `public/favicon-32.png`, `favicon-192.png`, `apple-touch-icon.png` (180px, logo on white because iOS
   fills transparency with black) — generated 2026-10-06 from `public/images/Logos/Fab Fresh Color.png`
@@ -202,9 +202,18 @@ store ships from), Redding Mall `L9NRMTK7SGZAH`.
 - Client launch edits (2026-12-01): shows, the two corporate tiers (Half-Pound from $15, Six-Pack
   $40), the 16 launch flavors and prices were entered in the DASHBOARD; the hero lede, the
   Corporate heading/footnote, the "Want fewer than six?" banner at the top of `BuildABox.jsx`
-  (inside the section, not above it, so `#build-a-box` jumps land on it) and the
-  "Coming soon" list (`COMING_SOON` in `Shop.jsx`) are CODE. That list is plain text on purpose:
-  it names flavors not in the catalog (Maple Pecan), so it is not derived from `soldOut`.
+  (inside the section, not above it, so `#build-a-box` jumps land on it) are CODE.
+- The "Coming soon" note under the case is the DASHBOARD's Coming Soon screen (2026-12-05):
+  `settings/comingSoon` `{ flavors: string[] }`, one name per line, limits in
+  `src/admin/lib/comingSoon.js`, published like any edit (`COMING_SOON` in `flavors.js`). Plain
+  text on purpose: it names flavors not in the catalog (Maple Pecan), so it is not derived from
+  `soldOut`/`hidden`. Empty list = no note. Until the doc is first saved the built-in list in
+  `builtin.js` stands in. Only the names are editable; heading, "and more" and the Facebook line
+  are code. A 403 on that doc (console rules older than the repo file) makes the build warn and
+  use the built-in list rather than fail.
+- Launch menu (Jordan, 2026-12-05): 16 flavors shown; the other 9 (Dark Chocolate Raspberry,
+  Salted Caramel, Dark Chocolate, Mint Chocolate, Caramel Macchiato, Coffee & Cream, Lemon &
+  Dark Chocolate, Mint Mocha, Penuchi & Pecan) are HIDDEN in the dashboard, not deleted.
   Four launch flavors (Divinity with Pecans, Peppermint Candy Cane, Egg Nog, Egg Nog Divinity)
   have no photo yet and descriptions Claude wrote; the client said they'd add photos themselves.
 - Shipping season is NOVEMBER 1 - April 30 (client, 2026-09-28; their Square store's own policy said
@@ -359,8 +368,9 @@ store ships from), Redding Mall `L9NRMTK7SGZAH`.
   `.env.local`; Vercel Production needs the same six; Preview deliberately has none, so
   previews run the sample-data demo and can't touch real data.
 - SECURITY IS `firestore.rules`, published in the console (current version 2026-10-06
-  1:41 PM: adds `photos` and `settings/edits`) — the adapter's checks are courtesy only. Public read on
-  flavors/events/packages/pricing/photos;
+  1:41 PM: adds `photos` and `settings/edits`; the repo file also has `settings/comingSoon`
+  since 2026-12-05, which must be pasted in too) — the adapter's checks are courtesy only. Public read on
+  flavors/events/packages/pricing/comingSoon/photos;
   writes only for uids with a doc in `admins/{uid}` (`{ email, name }`), which only the
   console can write. Verified 2026-10-06 with anonymous REST calls (read 200, every write
   403). Edit the repo file first, then paste it into Firestore -> Rules and Publish; the

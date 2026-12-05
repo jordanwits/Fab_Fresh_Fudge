@@ -15,6 +15,7 @@ import { AuthError, DataError } from './errors.js'
 import { PHOTO_LIBRARY, seedData } from './seed.js'
 import { randomId } from '../lib/slug.js'
 import { parsePrice, validatePricing } from '../lib/price.js'
+import { validateComingSoon } from '../lib/comingSoon.js'
 import { byDate } from '../lib/eventDate.js'
 import {
   downscaleToDataURL,
@@ -61,6 +62,7 @@ function load() {
         // `pricing` is an object rather than a collection, so it needs its own
         // check -- Array.isArray would call a perfectly good record missing.
         if (!store.pricing || typeof store.pricing !== 'object') missing.push('pricing')
+        if (!Array.isArray(store.comingSoon?.flavors)) missing.push('comingSoon')
         if (missing.length) {
           const fresh = seed()
           missing.forEach((key) => {
@@ -292,6 +294,24 @@ export const localAdapter = {
       }
       save()
       return clone(db.pricing)
+    },
+  },
+
+  /** The "Coming soon" note under the flavor case: plain names, one record. */
+  comingSoon: {
+    async get() {
+      await read()
+      return clone(load().comingSoon)
+    },
+
+    async update({ flavors }) {
+      await write()
+      const problem = validateComingSoon(flavors)
+      if (problem) throw new DataError(problem)
+      const db = load()
+      db.comingSoon = { flavors: clone(flavors) }
+      save()
+      return clone(db.comingSoon)
     },
   },
 
