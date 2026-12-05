@@ -87,6 +87,7 @@ export function seedData() {
       popular: false,
       isNew: false,
       soldOut: false,
+      hidden: false,
       ...clone(f),
     })),
     packages: CORPORATE_TIERS.map((t) => ({ id: randomId('pkg'), ...clone(t) })),

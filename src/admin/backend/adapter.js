@@ -70,7 +70,9 @@
  *
  * Session   { user: { email, name } }
  *
- * Flavor    { id, name, desc, img, focal, cats[], popular, isNew, soldOut, note }
+ * Flavor    { id, name, desc, img, focal, cats[], popular, isNew, soldOut, hidden, note }
+ *           `hidden` takes the flavor off the website entirely (the publish
+ *           step leaves it out of the snapshot); absent means shown.
  *           `id` is the slug the public site keys off (Build-a-Box stores ids),
  *           so it is write-once: set on create, read-only afterwards.
  *

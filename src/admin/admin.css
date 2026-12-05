@@ -1420,6 +1420,17 @@ code {
   opacity: 0.62;
 }
 
+/* Hidden flavors aren't on the site at all, so they fade further than sold-out
+   ones. The tag saying why stays at full strength. */
+.table tbody tr.is-hidden .thumb,
+.table tbody tr.is-hidden .row-title,
+.table tbody tr.is-hidden .row-desc,
+.table tbody tr.is-hidden .col-cats,
+.table tbody tr.is-hidden .col-badges,
+.table tbody tr.is-hidden .col-stock {
+  opacity: 0.45;
+}
+
 .col-photo {
   width: 76px;
   padding-right: 0 !important;
@@ -1520,6 +1531,17 @@ code {
   background: var(--a-blue-pale);
   border-color: var(--a-blue-line);
   color: var(--a-blue-ink);
+}
+
+/* Its own line under the name, so it doesn't leave a ragged indent when a
+   phone card wraps it. */
+.tag--hidden {
+  display: flex;
+  width: fit-content;
+  margin-top: 2px;
+  border-color: var(--a-line);
+  background: var(--a-surface-3);
+  color: var(--a-ink);
 }
 
 .tag--none {

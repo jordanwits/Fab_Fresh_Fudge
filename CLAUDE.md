@@ -183,6 +183,16 @@ store ships from), Redding Mall `L9NRMTK7SGZAH`.
 - Stock is each flavor's `soldOut` flag, toggled in the dashboard (seeded 2026-08-10 from the
   client's in-stock list). Sold-out flavors stay visible but greyed and unselectable, sorted to
   the end via `stockFirst()`; `addToBox` in App.jsx rejects them as a backstop.
+- A flavor can also be HIDDEN (added 2026-12-05): its `hidden` flag ("Show on the website" in the
+  editor, the eye button on each row) keeps it in the dashboard but `build-content.mjs` leaves it
+  out of the snapshot, so the case, Build-a-Box, JSON-LD, sitemap and checkout all lose it, and a
+  saved cart holding it gets the existing "no longer on the menu" problem. Takes effect on
+  publish like any edit. Absent = shown, so older docs needed no migration and the rules didn't
+  change. The dashboard's header counts (on the site / sold out / no photo) skip hidden flavors.
+- There is NO inventory sync with Square: website orders are ad hoc lines, so they don't lower
+  Square counts, and reader sales don't touch the site. A Square-linked count was asked for
+  2026-12-05 and put on hold pending the client; the one decision made was that website stock
+  should follow the checkout location (`SQUARE_LOCATION_ID`).
 - The live client site is client-rendered Square Online — curl gets no page content; product data comes
   from `sitemap.xml` + per-product `og:` meta (how `research/` was collected).
 - Reviews, events, specials, corporate tiers, Our Story copy, and contact details are

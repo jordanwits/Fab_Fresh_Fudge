@@ -66,6 +66,7 @@ export default function FlavorsScreen() {
     updateFlavor,
     deleteFlavor,
     setSoldOut,
+    setHidden,
     reorderFlavors,
   } = useData()
   const toast = useToast()
@@ -86,8 +87,12 @@ export default function FlavorsScreen() {
   const editingHeld = useClosing(editing)
   const deletingHeld = useClosing(deleting)
 
-  const soldOutCount = flavors.filter((f) => f.soldOut).length
-  const missingPhoto = flavors.filter((f) => !f.img).length
+  // Counted against what customers see: a hidden flavor isn't on the site, so
+  // it isn't "sold out" or "missing a photo" there either.
+  const shown = flavors.filter((f) => !f.hidden)
+  const hiddenCount = flavors.length - shown.length
+  const soldOutCount = shown.filter((f) => f.soldOut).length
+  const missingPhoto = shown.filter((f) => !f.img).length
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase()
@@ -166,7 +171,13 @@ export default function FlavorsScreen() {
               'Loading the flavor case…'
             ) : (
               <>
-                <strong>{flavors.length}</strong> on the site
+                <strong>{shown.length}</strong> on the site
+                {hiddenCount ? (
+                  <>
+                    <span className="dot" aria-hidden="true" />
+                    <span>{hiddenCount} hidden</span>
+                  </>
+                ) : null}
                 <span className="dot" aria-hidden="true" />
                 <span className={soldOutCount ? 'is-amber' : undefined}>
                   {soldOutCount} sold out
@@ -309,7 +320,7 @@ export default function FlavorsScreen() {
           <div className={`table-wrap${reordering ? ' is-reordering' : ''}`}>
             <table className="table">
               <caption className="visually-hidden">
-                Flavors on the site. Each row can be edited, reordered, or deleted.
+                Every flavor in the dashboard. Each row can be edited, hidden from the website, reordered, or deleted.
               </caption>
               <thead>
                 <tr>
@@ -341,7 +352,11 @@ export default function FlavorsScreen() {
               <tbody ref={sorting.containerRef}>
                 {filtered.map((f, i) => {
                   const drag = canReorder ? sorting.itemProps(i) : {}
-                  const rowClass = [f.soldOut ? 'is-soldout' : '', drag.className || '']
+                  const rowClass = [
+                    f.soldOut ? 'is-soldout' : '',
+                    f.hidden ? 'is-hidden' : '',
+                    drag.className || '',
+                  ]
                     .filter(Boolean)
                     .join(' ')
                   // A heading at each stock boundary, so the reason a row won't
@@ -401,6 +416,12 @@ export default function FlavorsScreen() {
                       >
                         {f.name}
                       </button>
+                      {f.hidden ? (
+                        <span className="tag tag--hidden">
+                          <Icon name="eyeOff" size={12} />
+                          Hidden from the website
+                        </span>
+                      ) : null}
                       <p className="row-desc">{f.desc}</p>
                       {f.note ? (
                         <p className="row-note">
@@ -446,6 +467,17 @@ export default function FlavorsScreen() {
 
                     <td className="col-actions">
                       <div className="row-actions">
+                        <button
+                          type="button"
+                          className="icon-btn"
+                          onClick={() => setHidden(f.id, !f.hidden)}
+                          aria-label={
+                            f.hidden ? `Show ${f.name} on the website` : `Hide ${f.name} from the website`
+                          }
+                          title={f.hidden ? 'Show on the website' : 'Hide from the website'}
+                        >
+                          <Icon name={f.hidden ? 'eyeOff' : 'eye'} size={16} />
+                        </button>
                         <button
                           type="button"
                           className="icon-btn"

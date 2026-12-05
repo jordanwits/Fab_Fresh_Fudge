@@ -94,20 +94,33 @@ export function DataProvider({ children }) {
     [toast, changed]
   )
 
-  const setSoldOut = useCallback(
-    async (id, soldOut) => {
+  /** One-field flips from the table row: optimistic, rolled back on failure. */
+  const flipFlavor = useCallback(
+    async (id, patch, failTitle) => {
       const before = flavors
-      setFlavors((prev) => prev.map((f) => (f.id === id ? { ...f, soldOut } : f)))
+      setFlavors((prev) => prev.map((f) => (f.id === id ? { ...f, ...patch } : f)))
       try {
-        const saved = await backend.flavors.update(id, { soldOut })
+        const saved = await backend.flavors.update(id, patch)
         changed()
         setFlavors((prev) => prev.map((f) => (f.id === id ? saved : f)))
       } catch (err) {
         setFlavors(before)
-        toast.error("Couldn't update stock", err?.message || 'Try again in a moment.')
+        toast.error(failTitle, err?.message || 'Try again in a moment.')
       }
     },
     [flavors, toast, changed]
+  )
+
+  const setSoldOut = useCallback(
+    (id, soldOut) => flipFlavor(id, { soldOut }, "Couldn't update stock"),
+    [flipFlavor]
+  )
+
+  // Hidden flavors stay in the dashboard but are left out of the published
+  // site (scripts/build-content.mjs), so customers can't see or order them.
+  const setHidden = useCallback(
+    (id, hidden) => flipFlavor(id, { hidden }, "Couldn't change whether it's on the website"),
+    [flipFlavor]
   )
 
   /**
@@ -297,6 +310,7 @@ export function DataProvider({ children }) {
       updateFlavor,
       deleteFlavor,
       setSoldOut,
+      setHidden,
       reorderFlavors,
       createEvent,
       updateEvent,
@@ -320,6 +334,7 @@ export function DataProvider({ children }) {
       updateFlavor,
       deleteFlavor,
       setSoldOut,
+      setHidden,
       reorderFlavors,
       createEvent,
       updateEvent,

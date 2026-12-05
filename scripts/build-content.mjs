@@ -96,6 +96,18 @@ const bySortOrder = (a, b) =>
 // eslint-disable-next-line no-unused-vars
 const withoutBookkeeping = ({ sortOrder, ...rest }) => rest
 
+// A flavor switched off in the dashboard ("Show on the website") is left out
+// of the snapshot entirely, so the case, Build-a-Box, the structured data and
+// the sitemap all lose it, and checkout treats it as no longer on the menu.
+// eslint-disable-next-line no-unused-vars
+const publicFlavor = ({ hidden, ...rest }) => rest
+let hiddenFlavors = 0
+function shownFlavors(list) {
+  const shown = list.filter((f) => !f.hidden)
+  hiddenFlavors = list.length - shown.length
+  return shown.map(publicFlavor)
+}
+
 // ---------------------------------------------------------------------------
 // the two sources
 // ---------------------------------------------------------------------------
@@ -103,7 +115,7 @@ const withoutBookkeeping = ({ sortOrder, ...rest }) => rest
 function builtIn() {
   const seed = seedData()
   return {
-    flavors: seed.flavors,
+    flavors: shownFlavors(seed.flavors),
     events: seed.events.sort(byDate),
     packages: seed.packages,
     pricing: seed.pricing,
@@ -134,7 +146,7 @@ async function fromFirestore() {
   }
 
   return {
-    flavors: flavors.sort(bySortOrder).map(withoutBookkeeping),
+    flavors: shownFlavors(flavors.sort(bySortOrder).map(withoutBookkeeping)),
     events: events.sort(byDate),
     packages: packages.sort(bySortOrder).map(withoutBookkeeping),
     pricing: {
@@ -191,7 +203,8 @@ fs.writeFileSync(
 fs.writeFileSync(VERSION_FILE, `${JSON.stringify({ builtAt, source })}\n`, 'utf8')
 
 log(
-  `${source}: ${content.flavors.length} flavors, ${content.events.length} shows, ` +
+  `${source}: ${content.flavors.length} flavors${hiddenFlavors ? ` (${hiddenFlavors} hidden)` : ''}, ` +
+    `${content.events.length} shows, ` +
     `${content.packages.length} gift packages, $${content.pricing.squarePrice} / ` +
     `$${content.pricing.boxPrice} / $${content.pricing.shippingFee} shipping.`
 )

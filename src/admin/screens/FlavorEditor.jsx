@@ -36,6 +36,7 @@ const BLANK = {
   popular: false,
   isNew: false,
   soldOut: false,
+  hidden: false,
 }
 
 function validate(values, { isNew, takenIds }) {
@@ -276,6 +277,20 @@ export default function FlavorEditor({ open, flavor, allFlavors, onClose, onSave
             hint="Optional. Shows under the description in amber — allergens, shipping notes."
             onChange={(e) => set('note', e.target.value)}
           />
+
+          <div className="form__group">
+            <h3 className="form__group-title">On the website</h3>
+            <Switch
+              label="Show on the website"
+              description={
+                values.hidden
+                  ? "Hidden: it's kept here but left off the site, so customers can't see or order it."
+                  : 'Turn off to take it off the site without deleting it.'
+              }
+              checked={!values.hidden}
+              onChange={(v) => set('hidden', !v)}
+            />
+          </div>
 
           <div className="form__group">
             <h3 className="form__group-title">On the card</h3>
