@@ -2,11 +2,11 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState } 
 import { backend } from '../backend/adapter.js'
 import { useToast } from './ToastContext.jsx'
 import { usePublish } from './PublishContext.jsx'
-import { byDate } from '../lib/eventDate.js'
 
 /**
- * The dashboard's data layer. Every screen reads and writes through here, and
- * this is the only place that touches `backend`.
+ * The data layer for the Flavors and Pricing screens: they read and write
+ * through here. (The visual editor keeps its own draft of the words, photos,
+ * shows and gift packages: visual/editorData.js.)
  *
  * Writes go through the adapter first and update local state from what comes
  * back, so the UI can never drift from what was actually stored. The one
@@ -24,10 +24,7 @@ export function DataProvider({ children }) {
   const { changed } = usePublish()
 
   const [flavors, setFlavors] = useState([])
-  const [events, setEvents] = useState([])
-  const [packages, setPackages] = useState([])
   const [pricing, setPricing] = useState(null)
-  const [comingSoon, setComingSoon] = useState(null)
   const [loading, setLoading] = useState(true)
   const [loadError, setLoadError] = useState(null)
 
@@ -35,19 +32,12 @@ export function DataProvider({ children }) {
     setLoading(true)
     setLoadError(null)
     try {
-      const [nextFlavors, nextEvents, nextPackages, nextPricing, nextComingSoon] =
-        await Promise.all([
-          backend.flavors.list(),
-          backend.events.list(),
-          backend.packages.list(),
-          backend.pricing.get(),
-          backend.comingSoon.get(),
-        ])
+      const [nextFlavors, nextPricing] = await Promise.all([
+        backend.flavors.list(),
+        backend.pricing.get(),
+      ])
       setFlavors(nextFlavors)
-      setEvents(nextEvents)
-      setPackages(nextPackages)
       setPricing(nextPricing)
-      setComingSoon(nextComingSoon)
     } catch (err) {
       setLoadError(err?.message || "Couldn't load your content.")
     } finally {
@@ -173,106 +163,6 @@ export function DataProvider({ children }) {
     [flavors, toast, changed]
   )
 
-  // --- events --------------------------------------------------------------
-
-  const createEvent = useCallback(
-    async (draft) => {
-      const saved = await backend.events.create(draft)
-      changed()
-      setEvents((prev) => [...prev, saved].sort(byDate))
-      toast.success('Show added', `${saved.name} is on the schedule.`)
-      return saved
-    },
-    [toast, changed]
-  )
-
-  const updateEvent = useCallback(
-    async (id, patch) => {
-      const saved = await backend.events.update(id, patch)
-      changed()
-      setEvents((prev) => prev.map((e) => (e.id === id ? saved : e)).sort(byDate))
-      toast.success('Changes saved', `${saved.name} is up to date.`)
-      return saved
-    },
-    [toast, changed]
-  )
-
-  const deleteEvent = useCallback(
-    async (event) => {
-      await backend.events.remove(event.id)
-      changed()
-      setEvents((prev) => prev.filter((e) => e.id !== event.id))
-      toast.success('Show deleted', `${event.name} was removed from the schedule.`)
-    },
-    [toast, changed]
-  )
-
-  // --- corporate packages --------------------------------------------------
-
-  const createPackage = useCallback(
-    async (draft) => {
-      const saved = await backend.packages.create(draft)
-      changed()
-      setPackages((prev) => [...prev, saved])
-      toast.success('Package added', `${saved.name} was added to the gift packages.`)
-      return saved
-    },
-    [toast, changed]
-  )
-
-  const updatePackage = useCallback(
-    async (id, patch) => {
-      const saved = await backend.packages.update(id, patch)
-      changed()
-      setPackages((prev) => prev.map((p) => (p.id === id ? saved : p)))
-      toast.success('Changes saved', `${saved.name} is up to date.`)
-      return saved
-    },
-    [toast, changed]
-  )
-
-  const deletePackage = useCallback(
-    async (pkg) => {
-      await backend.packages.remove(pkg.id)
-      changed()
-      setPackages((prev) => prev.filter((p) => p.id !== pkg.id))
-      toast.success('Package deleted', `${pkg.name} was deleted.`)
-    },
-    [toast, changed]
-  )
-
-  /**
-   * Store a new package order, given the order the list is showing.
-   *
-   * Much simpler than the flavor version, and deliberately so: there is no
-   * grouping to preserve here. The Corporate Gifts section prints these in
-   * array order, full stop, so what the client dragged IS the stored order --
-   * no walking the array refilling slots, no interleaving to protect.
-   *
-   * Optimistic, because waiting on the round trip would snap the row back to
-   * where it started and then jump it forward again.
-   */
-  const reorderPackages = useCallback(
-    async (orderedIds) => {
-      const byId = new Map(packages.map((p) => [p.id, p]))
-      const next = orderedIds.map((id) => byId.get(id)).filter(Boolean)
-      if (next.length !== packages.length) return
-      if (next.every((p, i) => p.id === packages[i].id)) return
-
-      const before = packages
-      setPackages(next)
-
-      try {
-        await backend.packages.reorder(next.map((p) => p.id))
-        changed()
-      } catch (err) {
-        setPackages(before)
-        toast.error("Couldn't save the new order", err?.message || 'Try again in a moment.')
-      }
-    },
-    [packages, toast, changed]
-  )
-
   // --- pricing -------------------------------------------------------------
 
   const updatePricing = useCallback(
@@ -283,22 +173,6 @@ export function DataProvider({ children }) {
       toast.success(
         'Prices saved',
         backend.feedsSite ? 'Publish to put them on the website.' : 'The new prices are stored.'
-      )
-      return saved
-    },
-    [toast, changed]
-  )
-
-  // --- coming soon ---------------------------------------------------------
-
-  const updateComingSoon = useCallback(
-    async (flavors) => {
-      const saved = await backend.comingSoon.update({ flavors })
-      changed()
-      setComingSoon(saved)
-      toast.success(
-        'Coming soon list saved',
-        backend.feedsSite ? 'Publish to put it on the website.' : 'The new list is stored.'
       )
       return saved
     },
@@ -319,54 +193,32 @@ export function DataProvider({ children }) {
   const value = useMemo(
     () => ({
       flavors,
-      events,
-      packages,
       pricing,
-      comingSoon,
       loading,
       loadError,
       refresh,
       updatePricing,
-      updateComingSoon,
       createFlavor,
       updateFlavor,
       deleteFlavor,
       setSoldOut,
       setHidden,
       reorderFlavors,
-      createEvent,
-      updateEvent,
-      deleteEvent,
-      createPackage,
-      updatePackage,
-      deletePackage,
-      reorderPackages,
       resetSampleData: backend.dev ? resetSampleData : null,
     }),
     [
       flavors,
-      events,
-      packages,
       pricing,
-      comingSoon,
       loading,
       loadError,
       refresh,
       updatePricing,
-      updateComingSoon,
       createFlavor,
       updateFlavor,
       deleteFlavor,
       setSoldOut,
       setHidden,
       reorderFlavors,
-      createEvent,
-      updateEvent,
-      deleteEvent,
-      createPackage,
-      updatePackage,
-      deletePackage,
-      reorderPackages,
       resetSampleData,
     ]
   )

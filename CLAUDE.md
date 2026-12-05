@@ -28,7 +28,9 @@ in both; this repo keeps the original "corner fudge shop" design.
 - `src/components/*.jsx` — one component per section; `src/hooks/useReveal.js` = scroll-reveal
 - `src/data/flavors.js` — the PUBLISHED flavor case + `SQUARE_PRICE` / `BOX_PRICE` (from the
   snapshot, see "Publishing") and the fixed `BOX_SIZE`, `CATEGORIES`, `flavorById`, `stockFirst`
-- `src/data/site.js` — reviews and contact (static) + `EVENTS` / `CORPORATE_TIERS` (published)
+- `src/data/site.js` — static exports of the published reviews, contact, `EVENTS`,
+  `CORPORATE_TIERS`; the page itself reads `src/data/live.js` (see "Visual editor")
+- `src/data/siteDefaults.js` — the built-in wording and photos behind `content/site`
 - `src/data/builtin.js` — the original hard-coded catalog, shows, tiers and prices. Seeds the
   dashboard and is what previews/fresh clones publish; the live site does NOT read it
 - `scripts/build-content.mjs` + `src/data/generated/content.js` (gitignored) — see "Publishing"
@@ -73,8 +75,8 @@ in both; this repo keeps the original "corner fudge shop" design.
     ConfirmDialog, Toaster, Icon (one hand-rolled SVG set), States (empty/error/skeleton)
   - `lib/` — `useDragSort` (reorder-by-drag, no library), `eventDate`, `slug`, `image`,
     `router`, `useClosing`, `price` (parse/validate money, used by the screen AND the adapter)
-  - `screens/` — Login, Shell, FlavorsScreen + FlavorEditor, EventsScreen + EventEditor,
-    PackagesScreen + PackageEditor, PricingScreen, ComingSoonScreen, ImageField
+  - `screens/` — Login, Shell, FlavorsScreen + FlavorEditor, PricingScreen, ImageField
+  - `visual/` — the visual editor (see "Visual editor" below)
   - `admin.css` — ALL admin styling and its own token set (prefixed `--a-*`)
 - `public/favicon-32.png`, `favicon-192.png`, `apple-touch-icon.png` (180px, logo on white because iOS
   fills transparency with black) — generated 2026-10-06 from `public/images/Logos/Fab Fresh Color.png`
@@ -285,6 +287,64 @@ store ships from), Redding Mall `L9NRMTK7SGZAH`.
   Unused uploads older than a day are deleted on sign-in (`sweepPhotos`) — never sooner,
   because a replaced photo stays on the live site until the next publish lands.
 
+### Visual editor (built 2026-12-05, ported from the Kids & Me dashboard)
+
+- The dashboard is THREE tabs: Edit Website (`#/site`, `src/admin/visual/`), Flavors, Pricing.
+  Shows, gift packages, the coming-soon list and every word and photo on the page are edited
+  by clicking them on the real page; their old screens (Events, Packages, Coming Soon) were
+  deleted and old hashes land on `#/site`. Flavors and prices are deliberately NOT editable
+  there (Jordan): the page marks them `cmsLock('flavors')` / `cmsLock('pricing')` and a click
+  shows a note with a button to that tab. Flavors is still the landing tab (stock from a phone).
+- How it works: the page is framed at `/?editor=1` (same origin). Components read content
+  through `useContent()` in `src/data/live.js`; `main.jsx` exposes `window.__fffSetContent`
+  ONLY when framed with `?editor`, and the editor calls it with its unsaved draft. Nothing is
+  written anywhere until Save. The cart and the checkout function still read the static
+  exports (`flavors.js`, `checkout.js`), so a charge only ever comes from the published snapshot.
+- Markup annotations are `src/lib/cms.js` (`cms`, `cmsItem`, `cmsGroup`, `cmsLock`); its header
+  has the rules. `visual/frame/` is plain DOM code run inside the frame (hover outline, in-place
+  typing on a hidden-original + editable copy, item toolbar); `visual/schema.js` names every
+  field and decides inline vs popover vs side panel; `visual/draft.js` is the undo/redo store.
+- The page wording is ONE Firestore doc, `content/site`, shaped like
+  `src/data/siteDefaults.js`. `mergeSite` lays the stored doc over those defaults in the
+  build, in both adapters and when loading history, so a missing field falls back. To add an
+  editable field: defaults file, render with `cms('site.…')`, label in `schema.js`.
+- Editable sentences go through `components/RichText.jsx`: `*words*` italics,
+  `[words](link)` links (only #, /, http(s), mailto, tel), and tokens `{squarePrice}`
+  `{boxPrice}` `{shippingSeason}` `{email}` `{instagram}` `{facebook}`.
+- The draft lives in the module `visual/editorData.js`, not the screen, so switching tabs
+  keeps it (the nav shows "Unsaved", and the browser warns on leaving). Sign-out drops it.
+- "Save & publish" is ONE button (Jordan): it writes only the changed docs (shows and
+  packages by diff through the existing adapter CRUD), stores a copy in `revisions/` (history,
+  newest 30, admins only), stamps the edit and calls the same publish as the sidebar button.
+  So it also takes any unpublished flavor/price edits live, as every rebuild does. If one doc
+  fails to save, nothing is published.
+- History loads an old version into the DRAFT only. Shows/packages in it whose ids no longer
+  exist are re-created. `sweepPhotos` treats photos used by `content/site` and by any kept
+  revision as in use.
+- Shows in the draft are in stored order; `Events.jsx` sorts by date itself and carries each
+  show's stored index for the annotations. The date chip (`month`/`day`) is derived on save and
+  in the preview. Past shows are hidden on the page: reach them through "More to edit" → Shows.
+- Testing without the real login: `fudge-demo` in `.claude/launch.json` runs Vite in `demo`
+  mode on port 5199; a gitignored `.env.demo` containing `VITE_FIREBASE_API_KEY=` (empty)
+  overrides `.env.local`, so the dashboard uses the sample-data adapter and its demo sign-in.
+- The menu's six labels are `site.nav` (keys in `src/data/nav.js`, which also fixes where
+  each link goes). Header, phone menu and footer all render that one list, so they cannot
+  disagree; only the words are editable.
+- Reviews are rearranged by DRAGGING (Jordan): a grip appears in the hovered review's
+  top-left corner instead of the toolbar's arrows (`drag: true` on the list in `schema.js`).
+  Dropping a review on the big review's spot, or the big one on another, swaps which is big
+  (`pinField: 'featured'`) and trades their places. Other lists keep the arrows.
+- Verified 2026-12-05 in sample-data mode (in-place edit, popovers, panels, both locks,
+  add/remove/undo/redo, validation, save, history, tab switch, phone width, review drag) and
+  against REAL Firestore from local dev with Jordan signed in: edits to wording, a menu label,
+  a show, a new gift package and the coming-soon list were saved, read back over REST and
+  through the publish step's snapshot, then reverted and re-checked. That test left
+  `content/site` and `settings/comingSoon` in existence (equal to the built-in content) and
+  three test entries in `revisions/`. NOT exercised: the publish itself (local dev answers
+  503 by design), so the first Save & publish on the live site is the first real one.
+- `admin.css` still carries the styles of the three deleted screens (sections 8 and 9 and the
+  coming-soon rules); unused, not yet pruned.
+
 ### Order emails (added 2026-12-03)
 
 - `server/orderEmail.js` + `api/square-webhook.js`: Square's webhook calls
@@ -367,10 +427,10 @@ store ships from), Redding Mall `L9NRMTK7SGZAH`.
   the `VITE_FIREBASE_*` vars (`.env.example`) — public by design. Locally they live in
   `.env.local`; Vercel Production needs the same six; Preview deliberately has none, so
   previews run the sample-data demo and can't touch real data.
-- SECURITY IS `firestore.rules`, published in the console (current version 2026-12-05:
-  adds `settings/comingSoon`; checked after publishing with anonymous REST: read allowed,
-  write 403) — the adapter's checks are courtesy only. Public read on
-  flavors/events/packages/pricing/comingSoon/photos;
+- SECURITY IS `firestore.rules`, published in the console (current version 2026-12-05,
+  second publish that day: adds `content/site` (with `nav`) and `revisions/`; checked after publishing
+  with anonymous REST: content/site read allowed, write 403, revisions read 403) — the adapter's checks are courtesy only. Public read on
+  flavors/events/packages/pricing/comingSoon/content/photos;
   writes only for uids with a doc in `admins/{uid}` (`{ email, name }`), which only the
   console can write. Verified 2026-10-06 with anonymous REST calls (read 200, every write
   403). Edit the repo file first, then paste it into Firestore -> Rules and Publish; the

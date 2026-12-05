@@ -1,13 +1,7 @@
 import { useEffect, useState } from 'react'
-
-const LINKS = [
-  { href: '#shop', label: 'Shop' },
-  { href: '#build-a-box', label: 'Build a Box' },
-  { href: '#our-story', label: 'Our Story' },
-  { href: '#reviews', label: 'Reviews' },
-  { href: '#events', label: 'Events' },
-  { href: '#corporate', label: 'Corporate Gifts' },
-]
+import { useContent } from '../data/live.js'
+import { cms } from '../lib/cms.js'
+import { NAV_LINKS } from '../data/nav.js'
 
 function Wordmark() {
   return (
@@ -59,6 +53,7 @@ function CartButton({ count, onClick }) {
 export default function Header({ cartCount, onOpenCart }) {
   const [open, setOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
+  const { header: copy, nav } = useContent().site
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 12)
@@ -82,16 +77,20 @@ export default function Header({ cartCount, onOpenCart }) {
         <Wordmark />
 
         <nav className="main-nav" aria-label="Primary">
-          {LINKS.map((l) => (
-            <a key={l.href} href={l.href}>
-              {l.label}
+          {NAV_LINKS.map((l) => (
+            <a key={l.key} href={l.href} {...cms(`site.nav.${l.key}`)}>
+              {nav[l.key]}
             </a>
           ))}
         </nav>
 
         <div className="header-actions">
-          <a className="btn btn-primary header-cta" href="#build-a-box">
-            Order fudge
+          <a
+            className="btn btn-primary header-cta"
+            href="#build-a-box"
+            {...cms('site.header.cta')}
+          >
+            {copy.cta}
           </a>
 
           <CartButton
@@ -119,14 +118,15 @@ export default function Header({ cartCount, onOpenCart }) {
 
       <div id="mobile-menu" className={`mobile-menu${open ? ' is-open' : ''}`}>
         <nav aria-label="Mobile">
-          {LINKS.map((l, i) => (
+          {NAV_LINKS.map((l, i) => (
             <a
-              key={l.href}
+              key={l.key}
               href={l.href}
               style={{ transitionDelay: open ? `${60 + i * 40}ms` : '0ms' }}
               onClick={() => setOpen(false)}
+              {...cms(`site.nav.${l.key}`)}
             >
-              {l.label}
+              {nav[l.key]}
             </a>
           ))}
         </nav>
@@ -134,8 +134,9 @@ export default function Header({ cartCount, onOpenCart }) {
           className="btn btn-primary"
           href="#build-a-box"
           onClick={() => setOpen(false)}
+          {...cms('site.header.menuCta')}
         >
-          Build your six-pack
+          {copy.menuCta}
         </a>
       </div>
     </header>

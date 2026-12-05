@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import { useReveal } from '../hooks/useReveal.js'
-import { CATEGORIES, COMING_SOON, FLAVORS, SQUARE_PRICE, stockFirst } from '../data/flavors.js'
-import { CONTACT } from '../data/site.js'
+import { CATEGORIES, stockFirst } from '../data/flavors.js'
+import { money, useContent } from '../data/live.js'
+import { cms, cmsGroup, cmsLock } from '../lib/cms.js'
+import RichText from './RichText.jsx'
 
 const INITIAL_COUNT = 8
 
@@ -33,7 +35,7 @@ function useFlash(ms = 1100) {
   return [on, flash]
 }
 
-function FlavorCard({ flavor, onAddToBox, onAddToCart, boxFull, index }) {
+function FlavorCard({ flavor, price, onAddToBox, onAddToCart, boxFull, index }) {
   const [inCart, flashCart] = useFlash()
   const [inBox, flashBox] = useFlash()
   const soldOut = Boolean(flavor.soldOut)
@@ -84,8 +86,8 @@ function FlavorCard({ flavor, onAddToBox, onAddToCart, boxFull, index }) {
         {flavor.note && <p className="flavor-note">{flavor.note}</p>}
       </div>
       <div className="flavor-foot">
-        <div className="flavor-price">
-          <strong>${SQUARE_PRICE.toFixed(2)}</strong>
+        <div className="flavor-price" {...cmsLock('pricing')}>
+          <strong>{money(price)}</strong>
           <span>{soldOut ? 'back in the next batch' : '¼ lb square'}</span>
         </div>
         <div className="flavor-actions">
@@ -140,6 +142,10 @@ export default function Shop({ onAddToBox, onAddToCart, boxFull }) {
   const [cat, setCat] = useState('all')
   const [showAll, setShowAll] = useState(false)
   const ref = useReveal()
+  const content = useContent()
+  const copy = content.site.shop
+  const FLAVORS = content.flavors
+  const COMING_SOON = content.comingSoon ?? []
 
   const filtered = stockFirst(
     cat === 'all' ? FLAVORS : FLAVORS.filter((f) => f.cats.includes(cat))
@@ -151,11 +157,9 @@ export default function Shop({ onAddToBox, onAddToCart, boxFull }) {
     <section className="shop" id="shop" ref={ref}>
       <div className="container">
         <div className="section-head" data-reveal>
-          <h2>The flavor case</h2>
-          <p>
-            Every square is cut from a slab we stirred ourselves. Add your
-            favorites to the cart one at a time, or drop six into a{' '}
-            <a href="#build-a-box">Build-a-Box</a> and save.
+          <h2 {...cms('site.shop.heading')}>{copy.heading}</h2>
+          <p {...cms('site.shop.intro')}>
+            <RichText text={copy.intro} />
           </p>
         </div>
 
@@ -175,11 +179,15 @@ export default function Shop({ onAddToBox, onAddToCart, boxFull }) {
           ))}
         </div>
 
-        <div className="flavor-grid">
+        {/* Flavors are edited on the dashboard's Flavors tab and prices on its
+            Pricing tab, never in the visual editor: the locks make a click
+            there say so. */}
+        <div className="flavor-grid" {...cmsLock('flavors')}>
           {visible.map((f, i) => (
             <FlavorCard
               key={f.id}
               flavor={f}
+              price={content.pricing.squarePrice}
               onAddToBox={onAddToBox}
               onAddToCart={onAddToCart}
               boxFull={boxFull}
@@ -189,27 +197,27 @@ export default function Shop({ onAddToBox, onAddToCart, boxFull }) {
         </div>
 
         {hiddenCount > 0 && (
-          <div className="shop-more" data-reveal>
+          <div className="shop-more" data-reveal {...cmsLock('flavors')}>
             <button className="btn btn-outline" onClick={() => setShowAll(true)}>
               Show all {FLAVORS.length} flavors
             </button>
           </div>
         )}
 
-        {/* The list is edited on the dashboard's Coming Soon screen; an
-            empty list takes the whole note off the page. */}
+        {/* The names are edited in the dashboard's visual editor; an empty
+            list takes the whole note off the page. */}
         {COMING_SOON.length > 0 && (
           <aside className="coming-soon" aria-labelledby="coming-soon-title" data-reveal>
-            <h3 id="coming-soon-title">Coming soon</h3>
-            <p className="coming-soon-list">
+            <h3 id="coming-soon-title" {...cms('site.shop.comingSoonHeading')}>
+              {copy.comingSoonHeading}
+            </h3>
+            <p className="coming-soon-list" {...cmsGroup('comingSoon')}>
               {/* Non-breaking spaces inside each name, so a line only ever
                   wraps between flavors, never through one. */}
               {COMING_SOON.map((name) => name.replace(/ /g, '\u00a0')).join(' · ')}, and more.
             </p>
-            <p className="coming-soon-cta">
-              Stay tuned, and comment on{' '}
-              <a href={CONTACT.facebook}>our Facebook page</a> with your
-              suggestions and favorites.
+            <p className="coming-soon-cta" {...cms('site.shop.comingSoonNote')}>
+              <RichText text={copy.comingSoonNote} />
             </p>
           </aside>
         )}

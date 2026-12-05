@@ -1,12 +1,19 @@
-const HERO_IMG = '/images/hero-shasta.jpg'
+import { useContent } from '../data/live.js'
+import { cms } from '../lib/cms.js'
+
+// Keep the last word from sitting alone on its own line.
+const noWidow = (text) => String(text).replace(/ (\S+)$/, '\u00a0$1')
 
 export default function Hero() {
+  const { hero } = useContent().site
+
   return (
     <section className="hero" id="top">
       <div className="hero-media" aria-hidden="true">
         <img
-          src={HERO_IMG}
-          alt=""
+          src={hero.image.src}
+          alt={hero.image.alt}
+          {...cms('site.hero.image')}
           width="1080"
           height="672"
           fetchpriority="high"
@@ -17,22 +24,24 @@ export default function Hero() {
 
       <div className="hero-inner">
         <div className="hero-copy">
-          <h1 className="hero-rise" style={{ '--d': '120ms' }}>
-            Real fudge, shipped straight to your&nbsp;door.
+          <h1 className="hero-rise" style={{ '--d': '120ms' }} {...cms('site.hero.heading')}>
+            {noWidow(hero.heading)}
           </h1>
 
-          <p className="hero-lede hero-rise" style={{ '--d': '200ms' }}>
-            Real butter, real cream, real Mexican vanilla, and a huge variety
-            of flavors, crafted in our commercial kitchen, cut thick off the
-            slab and shipped fresh to your door.
+          <p
+            className="hero-lede hero-rise"
+            style={{ '--d': '200ms' }}
+            {...cms('site.hero.lede')}
+          >
+            {hero.lede}
           </p>
 
           <div className="hero-actions hero-rise" style={{ '--d': '280ms' }}>
-            <a className="btn btn-primary btn-lg" href="#shop">
-              Shop the flavor case
+            <a className="btn btn-primary btn-lg" href="#shop" {...cms('site.hero.primaryButton')}>
+              {hero.primaryButton}
             </a>
             <a className="btn btn-ghost btn-lg" href="#build-a-box">
-              Build your six-pack
+              <span {...cms('site.hero.secondaryButton')}>{hero.secondaryButton}</span>
               <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
                 <path
                   d="M2 8h11M9 3.5 13.5 8 9 12.5"
@@ -48,7 +57,9 @@ export default function Hero() {
         </div>
 
         <a className="hero-scroll" href="#shop">
-          <span className="hero-scroll-label">Cut fresh, every batch</span>
+          <span className="hero-scroll-label" {...cms('site.hero.scrollLabel')}>
+            {hero.scrollLabel}
+          </span>
           <span className="hero-scroll-dot" aria-hidden="true">
             <svg viewBox="0 0 16 16" width="13" height="13">
               <path

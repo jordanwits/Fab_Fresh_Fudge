@@ -2,8 +2,9 @@
  * Publish step: snapshot the dashboard's content into the site.
  *
  * Runs before every `npm run build` and `npm run dev` (the prebuild/predev
- * scripts). Reads flavors, shows, gift packages, prices and the coming-soon
- * list from Firestore and writes:
+ * scripts). Reads flavors, shows, gift packages, prices, the coming-soon list
+ * and the page's editable wording and photos (content/site) from Firestore and
+ * writes:
  *
  *   src/data/generated/content.js   what src/data/{flavors,site,checkout}.js
  *                                   export. The browser bundle AND the checkout
@@ -34,6 +35,7 @@ import { seedData } from '../src/admin/backend/seed.js'
 import { validatePricing } from '../src/admin/lib/price.js'
 import { validateComingSoon } from '../src/admin/lib/comingSoon.js'
 import { byDate } from '../src/admin/lib/eventDate.js'
+import { SITE_DEFAULTS, mergeSite } from '../src/data/siteDefaults.js'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const CONTENT_FILE = path.join(ROOT, 'src/data/generated/content.js')
@@ -121,6 +123,7 @@ function builtIn() {
     packages: seed.packages,
     pricing: seed.pricing,
     comingSoon: seed.comingSoon.flavors,
+    site: SITE_DEFAULTS,
   }
 }
 
@@ -131,19 +134,27 @@ async function fromFirestore() {
   const pricingDoc = await firestore('settings/pricing')
   if (!pricingDoc) return null
 
-  const [flavors, events, packages, comingSoonDoc] = await Promise.all([
+  // A public doc the console's rules don't know yet answers 403. That is
+  // worth a warning, not a failed publish of everything else: the built-in
+  // content stands in.
+  const optional = (pathPart, standIn) =>
+    firestore(pathPart).catch((err) => {
+      if (!/HTTP 403/.test(err.message)) throw err
+      console.warn(`[content] ${pathPart} is not publicly readable (publish firestore.rules) -- using ${standIn}.`)
+      return null
+    })
+
+  const [flavors, events, packages, comingSoonDoc, siteDoc] = await Promise.all([
     collection('flavors'),
     collection('events'),
     collection('packages'),
-    // Absent until someone first saves the Coming Soon screen: the built-in
-    // list stands in, the same one that screen opens on. A 403 means the
-    // console's rules predate this doc; that is worth a warning, not a failed
-    // publish of everything else.
-    firestore('settings/comingSoon').catch((err) => {
-      if (!/HTTP 403/.test(err.message)) throw err
-      console.warn('[content] settings/comingSoon is not publicly readable (publish firestore.rules) -- using the built-in list.')
-      return null
-    }),
+    // Absent until the coming-soon list is first saved: the built-in list
+    // stands in, the same one the editor opens on.
+    optional('settings/comingSoon', 'the built-in list'),
+    // The page's wording and photos, from the visual editor. Absent until the
+    // first save there; whatever is stored is laid over the built-in wording,
+    // so a missing or malformed field can never reach a component.
+    optional('content/site', 'the built-in wording'),
   ])
 
   const pricing = fields(pricingDoc.fields)
@@ -172,6 +183,7 @@ async function fromFirestore() {
       shippingFee: pricing.shippingFee,
     },
     comingSoon,
+    site: mergeSite(siteDoc ? fields(siteDoc.fields) : null),
   }
 }
 

@@ -20,6 +20,7 @@ import {
 } from '../../data/builtin.js'
 import { randomId } from '../lib/slug.js'
 import { toDateChip } from '../lib/eventDate.js'
+import { SITE_DEFAULTS } from '../../data/siteDefaults.js'
 
 /**
  * Photos already committed to public/images/flavors/ -- the "choose from what
@@ -97,6 +98,8 @@ export function seedData() {
     pricing: { squarePrice: SQUARE_PRICE, boxPrice: BOX_PRICE, shippingFee: SHIPPING_FEE },
     // The note under the flavor case: plain names, not flavor ids.
     comingSoon: { flavors: [...COMING_SOON] },
+    // The page's wording and photos (the visual editor's `site` document).
+    site: clone(SITE_DEFAULTS),
     events: EVENTS.map((e, i) => {
       const dates = EVENT_SEED_DATES[i] || { startDate: '', endDate: '' }
       return {

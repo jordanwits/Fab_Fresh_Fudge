@@ -17,6 +17,11 @@
  *   settings/comingSoon   { flavors: string[] } -- the note under the case;
  *                         absent until first saved (built-in list stands in)
  *   settings/meta         { seededAt, seededBy } -- marks the one-time import
+ *   content/site          the page's wording and photos, from the visual
+ *                         editor (shape: src/data/siteDefaults.js); absent
+ *                         until first saved (built-in wording stands in)
+ *   revisions/{auto}      { json, savedAt, by } -- the visual editor's history,
+ *                         one copy of everything it edits per save
  *   settings/edits        { lastEditAt, by } -- stamped on every save; newer
  *                         than the live site's builtAt = unpublished changes
  *   photos/{auto}         { full, thumb (JPEG bytes), contentType, width,
@@ -49,6 +54,9 @@ import {
   getDoc,
   getDocs,
   initializeFirestore,
+  limit,
+  orderBy,
+  query,
   runTransaction,
   serverTimestamp,
   setDoc,
@@ -62,7 +70,8 @@ import { parsePrice, validatePricing } from '../lib/price.js'
 import { validateComingSoon } from '../lib/comingSoon.js'
 import { byDate } from '../lib/eventDate.js'
 import { formatBytes, isSupportedImage, MAX_UPLOAD_BYTES, photoBlobs } from '../lib/image.js'
-import { photoIdFrom, photoUrl } from '../lib/photo.js'
+import { photoIdFrom, photoIdsIn, photoUrl } from '../lib/photo.js'
+import { SITE_KEYS, mergeSite } from '../../data/siteDefaults.js'
 
 const env = import.meta.env
 
@@ -76,6 +85,9 @@ const CONFIG = {
 
 /** Uploads nobody has used for this long are deleted by sweepPhotos(). */
 const UNUSED_PHOTO_TTL_MS = 24 * 60 * 60 * 1000
+
+/** How many saves the visual editor's history keeps. */
+const REVISIONS_KEPT = 30
 
 // ---------------------------------------------------------------------------
 // services -- created on first use, so importing this file costs nothing
@@ -303,18 +315,43 @@ async function listPhotos() {
 }
 
 /**
- * Delete uploads no flavor uses. Only ones older than a day: a photo dropped
+ * Delete uploads nothing uses. Only ones older than a day: a photo dropped
  * into an editor that hasn't been saved yet is unused for a while, and the
  * live site keeps showing a replaced photo until the next publish lands.
+ * "Uses" covers flavors, the page's own photos (content/site) and every
+ * version in the visual editor's history, so loading an older version back
+ * never points at a photo that has been deleted.
  * Best effort, once per sign-in, never blocks anything.
  */
 async function sweepPhotos() {
   const { db } = fb()
-  const [photos, flavors] = await Promise.all([listPhotos(), listOrdered('flavors')])
-  const inUse = new Set(flavors.map((f) => photoIdFrom(f.img)).filter(Boolean))
+  const [photos, flavors, site, revisions] = await Promise.all([
+    listPhotos(),
+    listOrdered('flavors'),
+    getDoc(doc(db, 'content', 'site')),
+    listRevisions(),
+  ])
+  const inUse = new Set([
+    ...flavors.map((f) => photoIdFrom(f.img)).filter(Boolean),
+    ...photoIdsIn(site.exists() ? JSON.stringify(site.data()) : ''),
+    ...revisions.flatMap((r) => photoIdsIn(r.json)),
+  ])
   const cutoff = Date.now() - UNUSED_PHOTO_TTL_MS
   const stale = photos.filter((p) => !inUse.has(p.id) && p.createdAt && p.createdAt < cutoff)
   await Promise.all(stale.map((p) => deleteDoc(doc(db, 'photos', p.id))))
+}
+
+/** The visual editor's saved versions, newest first. */
+async function listRevisions() {
+  const snap = await getDocs(
+    query(collection(fb().db, 'revisions'), orderBy('savedAt', 'desc'), limit(REVISIONS_KEPT + 20))
+  )
+  return snap.docs.map((d) => ({
+    id: d.id,
+    json: d.data().json,
+    by: d.data().by || null,
+    savedAt: d.data().savedAt?.toDate().toISOString() ?? null,
+  }))
 }
 
 let swept = false
@@ -498,6 +535,48 @@ export const firebaseAdapter = {
         const clean = { flavors: [...flavors] }
         await setDoc(doc(fb().db, 'settings', 'comingSoon'), clean)
         return clean
+      }),
+  },
+
+  /**
+   * The page's wording and photos, edited in the visual editor. What comes
+   * back is always the full shape: the stored document laid over the
+   * built-in wording (src/data/siteDefaults.js), exactly as the publish step
+   * does it.
+   */
+  site: {
+    get: () =>
+      guard(async () => {
+        const snap = await getDoc(doc(fb().db, 'content', 'site'))
+        return mergeSite(snap.exists() ? snap.data() : null)
+      }),
+
+    update: (value) =>
+      guard(async () => {
+        const clean = mergeSite(value)
+        const stored = Object.fromEntries(SITE_KEYS.map((key) => [key, clean[key]]))
+        await setDoc(doc(fb().db, 'content', 'site'), stored)
+        return clean
+      }),
+  },
+
+  /** The visual editor's history: a copy of everything it edits, per save. */
+  revisions: {
+    list: () => guard(async () => (await listRevisions()).slice(0, REVISIONS_KEPT)),
+
+    add: (json) =>
+      guard(async () => {
+        const { db, auth } = fb()
+        await addDoc(collection(db, 'revisions'), {
+          json,
+          savedAt: serverTimestamp(),
+          by: auth.currentUser?.email || null,
+        })
+        // Keep the newest few; older ones go.
+        const all = await listRevisions()
+        await Promise.all(
+          all.slice(REVISIONS_KEPT).map((r) => deleteDoc(doc(db, 'revisions', r.id)))
+        )
       }),
   },
 

@@ -13,11 +13,18 @@ import { useCallback, useSyncExternalStore } from 'react'
  * `navigate` here and nothing else.
  */
 
-export const ROUTES = ['flavors', 'coming-soon', 'events', 'packages', 'pricing']
+export const ROUTES = ['site', 'flavors', 'pricing']
+// Flavors stays the landing screen: marking stock from a phone at a market is
+// the dashboard's most common job, and the page editor wants a bigger screen.
 const DEFAULT_ROUTE = 'flavors'
+
+// Shows, gift packages and the coming-soon list had screens of their own
+// until the visual editor took them over; an old bookmark lands there.
+const MOVED_TO_SITE = ['coming-soon', 'events', 'packages']
 
 function readRoute() {
   const raw = window.location.hash.replace(/^#\/?/, '').split('?')[0]
+  if (MOVED_TO_SITE.includes(raw)) return 'site'
   return ROUTES.includes(raw) ? raw : DEFAULT_ROUTE
 }
 

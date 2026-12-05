@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useSyncExternalStore } from 'react'
 import { useAuth } from '../state/AuthContext.jsx'
 import { useData } from '../state/DataContext.jsx'
 import { useToast } from '../state/ToastContext.jsx'
@@ -9,6 +9,7 @@ import Icon from '../ui/Icon.jsx'
 import Button from '../ui/Button.jsx'
 import Dialog from '../ui/Dialog.jsx'
 import ConfirmDialog from '../ui/ConfirmDialog.jsx'
+import { draftIsDirty, forgetDraft, subscribeDirty } from '../visual/editorData.js'
 
 /**
  * The frame: a cocoa rail on the left, work surface on the right.
@@ -22,10 +23,8 @@ import ConfirmDialog from '../ui/ConfirmDialog.jsx'
  */
 
 const NAV = [
+  { route: 'site', label: 'Edit Website', icon: 'pencil', blurb: 'Words, photos, shows, gifts' },
   { route: 'flavors', label: 'Flavors', icon: 'image', blurb: 'The flavor case' },
-  { route: 'coming-soon', label: 'Coming Soon', icon: 'sparkle', blurb: 'Flavors on the way' },
-  { route: 'events', label: 'Shows', icon: 'calendar', blurb: 'Upcoming schedule' },
-  { route: 'packages', label: 'Corporate Gifts', icon: 'gift', blurb: 'Gift packages' },
   { route: 'pricing', label: 'Pricing', icon: 'tag', blurb: 'What things cost' },
 ]
 
@@ -49,7 +48,9 @@ function NavList({ route, counts, onNavigate }) {
                   <span className="rail__link-blurb">{item.blurb}</span>
                 </span>
                 {counts[item.route] != null ? (
-                  <span className="rail__count">{counts[item.route]}</span>
+                  <span className={`rail__count${item.route === 'site' ? ' rail__count--note' : ''}`}>
+                    {counts[item.route]}
+                  </span>
                 ) : null}
               </a>
             </li>
@@ -271,7 +272,10 @@ function RailBody({ route, counts, onNavigate, onSignOut, onReset, user, resetti
 
 export default function Shell({ route, children }) {
   const { user, signOut } = useAuth()
-  const { flavors, events, packages, comingSoon, resetSampleData } = useData()
+  const { flavors, resetSampleData } = useData()
+  // The visual editor's draft outlives its screen, so say so while it holds
+  // changes nobody has saved.
+  const unsavedDraft = useSyncExternalStore(subscribeDirty, draftIsDirty)
   const toast = useToast()
 
   const [navOpen, setNavOpen] = useState(false)
@@ -280,9 +284,7 @@ export default function Shell({ route, children }) {
 
   const counts = {
     flavors: flavors.length,
-    events: events.length,
-    packages: packages.length,
-    'coming-soon': comingSoon ? comingSoon.flavors.length : null,
+    site: unsavedDraft ? 'Unsaved' : null,
   }
   const current = NAV.find((n) => n.route === route) || NAV[0]
 
@@ -301,6 +303,7 @@ export default function Shell({ route, children }) {
     setResetting(true)
     try {
       await resetSampleData()
+      forgetDraft() // the editor's draft was of the data just replaced
       setConfirmReset(false)
     } catch (err) {
       toast.error("Couldn't reset", err?.message || 'Try again in a moment.')
@@ -316,7 +319,10 @@ export default function Shell({ route, children }) {
     resetting,
     // Unpublished changes survive signing out: they're flagged from the
     // server, so the next sign-in on any device still offers to publish.
-    onSignOut: signOut,
+    onSignOut: () => {
+      forgetDraft()
+      return signOut()
+    },
     onReset: resetSampleData ? () => setConfirmReset(true) : null,
   }
 
@@ -360,7 +366,7 @@ export default function Shell({ route, children }) {
         </div>
       </Dialog>
 
-      <main className="work" id="admin-main">
+      <main className={`work${route === 'site' ? ' work--editor' : ''}`} id="admin-main">
         {children}
       </main>
 
@@ -370,7 +376,7 @@ export default function Shell({ route, children }) {
         title="Reset to sample data?"
         body={
           <p>
-            Every flavor and show goes back to how it started, and anything you&rsquo;ve added,
+            Every flavor, show and word on the page goes back to how it started, and anything you&rsquo;ve added,
             edited, or deleted in this browser is discarded.
           </p>
         }

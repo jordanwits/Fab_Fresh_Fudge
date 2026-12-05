@@ -17,6 +17,7 @@ import { randomId } from '../lib/slug.js'
 import { parsePrice, validatePricing } from '../lib/price.js'
 import { validateComingSoon } from '../lib/comingSoon.js'
 import { byDate } from '../lib/eventDate.js'
+import { mergeSite } from '../../data/siteDefaults.js'
 import {
   downscaleToDataURL,
   isSupportedImage,
@@ -39,7 +40,7 @@ const DEMO_USER = {
 
 const clone = (value) => JSON.parse(JSON.stringify(value))
 
-const seed = () => ({ ...seedData(), session: null })
+const seed = () => ({ ...seedData(), revisions: [], session: null })
 
 let store = null
 
@@ -63,6 +64,8 @@ function load() {
         // check -- Array.isArray would call a perfectly good record missing.
         if (!store.pricing || typeof store.pricing !== 'object') missing.push('pricing')
         if (!Array.isArray(store.comingSoon?.flavors)) missing.push('comingSoon')
+        if (!store.site || typeof store.site !== 'object') missing.push('site')
+        if (!Array.isArray(store.revisions)) store.revisions = []
         if (missing.length) {
           const fresh = seed()
           missing.forEach((key) => {
@@ -312,6 +315,40 @@ export const localAdapter = {
       db.comingSoon = { flavors: clone(flavors) }
       save()
       return clone(db.comingSoon)
+    },
+  },
+
+  /** The page's wording and photos (the visual editor's `site` document). */
+  site: {
+    async get() {
+      await read()
+      return mergeSite(clone(load().site))
+    },
+
+    async update(value) {
+      await write()
+      const db = load()
+      db.site = mergeSite(clone(value))
+      save()
+      return clone(db.site)
+    },
+  },
+
+  /** The visual editor's history, newest first. */
+  revisions: {
+    async list() {
+      await read()
+      return clone(load().revisions)
+    },
+
+    async add(json) {
+      await delay(80)
+      const db = load()
+      db.revisions = [
+        { id: randomId('rev'), json, by: db.session?.user?.email || null, savedAt: new Date().toISOString() },
+        ...db.revisions,
+      ].slice(0, 10)
+      save()
     },
   },
 

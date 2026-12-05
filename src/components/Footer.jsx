@@ -1,6 +1,11 @@
-import { CONTACT } from '../data/site.js'
+import { useContent } from '../data/live.js'
+import { cms, cmsGroup } from '../lib/cms.js'
+import RichText from './RichText.jsx'
+import { NAV_LINKS } from '../data/nav.js'
 
 export default function Footer({ season, onRequestQuote }) {
+  const { footer, nav, contact: CONTACT } = useContent().site
+
   return (
     <footer className="site-footer" id="contact">
       <div className="container footer-grid">
@@ -12,11 +17,10 @@ export default function Footer({ season, onRequestQuote }) {
             height="76"
             className="footer-logo"
           />
-          <p>
-            Small-batch fudge, hand-stirred and shipped fresh. Find us online
-            or under the striped tent at a fair near you.
+          <p {...cms('site.footer.blurb')}>
+            <RichText text={footer.blurb} />
           </p>
-          <div className="footer-social">
+          <div className="footer-social" {...cmsGroup('site.contact')}>
             <a href={CONTACT.instagram} aria-label="Fab Fresh Fudge on Instagram">
               <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
                 <rect
@@ -46,20 +50,21 @@ export default function Footer({ season, onRequestQuote }) {
 
         <nav className="footer-nav" aria-label="Footer">
           <h3>Visit</h3>
-          <a href="#shop">Shop</a>
-          <a href="#build-a-box">Build a Box</a>
-          <a href="#our-story">Our Story</a>
-          <a href="#reviews">Reviews</a>
-          <a href="#events">Events</a>
-          <a href="#corporate">Corporate Gifts</a>
+          {/* The same words as the top bar, always: one field feeds both. */}
+          {NAV_LINKS.map((l) => (
+            <a key={l.key} href={l.href} {...cms(`site.nav.${l.key}`)}>
+              {nav[l.key]}
+            </a>
+          ))}
         </nav>
 
         <div className="footer-contact">
-          <h3>Say hello</h3>
-          <a href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a>
-          <p>
-            Questions about an order, an event, or a flavor idea? We read
-            everything.
+          <h3 {...cms('site.footer.contactHeading')}>{footer.contactHeading}</h3>
+          <a href={`mailto:${CONTACT.email}`} {...cms('site.contact.email')}>
+            {CONTACT.email}
+          </a>
+          <p {...cms('site.footer.contactNote')}>
+            <RichText text={footer.contactNote} />
           </p>
           {season && !season.open && (
             // Out of season the shop still ships, packed with ice, for a price

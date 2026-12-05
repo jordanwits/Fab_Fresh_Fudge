@@ -55,6 +55,16 @@
  *   update({ flavors })  -> Promise<{ flavors: string[] }>  validates
  *                                                (lib/comingSoon.js); throws DataError
  *
+ * backend.site                      the page's wording and photos (visual editor)
+ *   get()                -> Promise<Site>       always the full shape of
+ *                                                src/data/siteDefaults.js
+ *   update(site)         -> Promise<Site>
+ *
+ * backend.revisions                 the visual editor's history
+ *   list()               -> Promise<{ id, json, by, savedAt }[]>  newest first
+ *   add(json)            -> Promise<void>       json: everything the editor
+ *                                                edits, as one JSON string
+ *
  * backend.media
  *   upload(file)        -> Promise<{ url }>    url is whatever <img src> needs
  *   library()            -> Promise<string[]>   already-available image paths

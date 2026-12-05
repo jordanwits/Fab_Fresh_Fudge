@@ -11,6 +11,14 @@
  */
 
 const PATHS = {
+  undo: <path d="M8 5 3.5 9.5 8 14M4 9.5h10.5a5 5 0 0 1 0 10H9" />,
+  redo: <path d="m16 5 4.5 4.5L16 14M20 9.5H9.5a5 5 0 0 0 0 10H15" />,
+  desktop: <><rect x="3" y="4.5" width="18" height="12" rx="2" /><path d="M8.5 20h7M12 16.5V20" /></>,
+  tablet: <><rect x="5" y="3" width="14" height="18" rx="2.5" /><path d="M11 17.75h2" /></>,
+  phone: <><rect x="7" y="3" width="10" height="18" rx="2.5" /><path d="M11 17.75h2" /></>,
+  clock: <><circle cx="12" cy="12" r="8.25" /><path d="M12 7.5V12l3 2" /></>,
+  pointer: <path d="m5 3.5 13.5 6.75-5.75 2.5-2.5 5.75L5 3.5Z" />,
+  list: <path d="M8.5 6.5h11M8.5 12h11M8.5 17.5h11M4.5 6.5h.01M4.5 12h.01M4.5 17.5h.01" />,
   search: <><circle cx="11" cy="11" r="6.25" /><path d="m20 20-4.2-4.2" /></>,
   plus: <path d="M12 5v14M5 12h14" />,
   close: <path d="M6 6l12 12M18 6L6 18" />,

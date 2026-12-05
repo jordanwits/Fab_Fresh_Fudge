@@ -14,3 +14,8 @@ export function photoIdFrom(src) {
 
 /** The small version, for lists and grids. Committed photos have only one size. */
 export const thumbSrc = (src) => (photoIdFrom(src) ? `${src}&size=thumb` : src)
+
+/** Every uploaded-photo id mentioned anywhere in a blob of JSON text. */
+export function photoIdsIn(text) {
+  return [...String(text || '').matchAll(/\/api\/photo\?id=([A-Za-z0-9_-]+)/g)].map((m) => m[1])
+}
