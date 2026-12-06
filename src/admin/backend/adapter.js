@@ -85,7 +85,9 @@
  *
  * Session   { user: { email, name } }
  *
- * Flavor    { id, name, desc, img, focal, cats[], popular, isNew, soldOut, hidden, note }
+ * Flavor    { id, name, desc, img, focal, cats[], popular, isNew, seasonal, soldOut,
+ *             hidden, note }
+ *           `seasonal` adds the Seasonal badge; absent means not seasonal.
  *           `hidden` takes the flavor off the website entirely (the publish
  *           step leaves it out of the snapshot); absent means shown.
  *           `id` is the slug the public site keys off (Build-a-Box stores ids),

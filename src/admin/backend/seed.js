@@ -88,6 +88,7 @@ export function seedData() {
       note: '',
       popular: false,
       isNew: false,
+      seasonal: false,
       soldOut: false,
       hidden: false,
       ...clone(f),

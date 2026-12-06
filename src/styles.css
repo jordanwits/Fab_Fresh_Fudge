@@ -288,6 +288,28 @@ ol {
   color: oklch(1 0 0);
 }
 
+/* Seasonal: the quiet one, so it never competes with the two brand colors. */
+.badge-snow {
+  background: var(--snow);
+  color: var(--night-deep);
+}
+
+/* The corner holds every badge a flavor has, side by side, wrapping on a
+   narrow card. */
+.badge-row {
+  position: absolute;
+  top: 0.8rem;
+  left: 0.8rem;
+  right: 0.8rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.badge-row .badge {
+  position: static;
+}
+
 .badge-sold {
   background: var(--night-deep);
   color: var(--snow);

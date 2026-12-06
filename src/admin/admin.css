@@ -1544,6 +1544,12 @@ code {
   color: var(--a-ink);
 }
 
+.tag--seasonal {
+  background: var(--a-surface-3);
+  border-color: var(--a-line);
+  color: var(--a-ink);
+}
+
 .tag--none {
   border-color: transparent;
   background: none;

@@ -74,10 +74,13 @@ function FlavorCard({ flavor, price, onAddToBox, onAddToCart, boxFull, index }) 
         {soldOut ? (
           <span className="badge badge-sold">Sold out</span>
         ) : (
-          <>
+          // A flavor can carry more than one of these, so they sit in a row
+          // rather than on top of each other.
+          <div className="badge-row">
             {flavor.popular && <span className="badge badge-butter">Fan favorite</span>}
             {flavor.isNew && <span className="badge badge-blue">New flavor</span>}
-          </>
+            {flavor.seasonal && <span className="badge badge-snow">Seasonal</span>}
+          </div>
         )}
       </div>
       <div className="flavor-body">

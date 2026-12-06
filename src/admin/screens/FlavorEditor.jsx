@@ -35,6 +35,7 @@ const BLANK = {
   note: '',
   popular: false,
   isNew: false,
+  seasonal: false,
   soldOut: false,
   hidden: false,
 }
@@ -315,7 +316,14 @@ export default function FlavorEditor({ open, flavor, allFlavors, onClose, onSave
               disabled={values.soldOut}
               onChange={(v) => set('isNew', v)}
             />
-            {values.soldOut && (values.popular || values.isNew) ? (
+            <Switch
+              label="Seasonal"
+              description="Adds the white Seasonal badge, for flavors that are only around part of the year."
+              checked={Boolean(values.seasonal)}
+              disabled={values.soldOut}
+              onChange={(v) => set('seasonal', v)}
+            />
+            {values.soldOut && (values.popular || values.isNew || values.seasonal) ? (
               <p className="form__note">
                 <Icon name="alert" size={14} />
                 Sold out takes the badge corner, so the others stay hidden until it&rsquo;s back.

@@ -455,7 +455,13 @@ export default function FlavorsScreen() {
                             New
                           </span>
                         ) : null}
-                        {!f.popular && !f.isNew ? (
+                        {f.seasonal ? (
+                          <span className="tag tag--seasonal">
+                            <Icon name="calendar" size={12} />
+                            Seasonal
+                          </span>
+                        ) : null}
+                        {!f.popular && !f.isNew && !f.seasonal ? (
                           <span className="tag tag--none">—</span>
                         ) : null}
                       </span>

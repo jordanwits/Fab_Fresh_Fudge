@@ -185,6 +185,10 @@ store ships from), Redding Mall `L9NRMTK7SGZAH`.
 - Stock is each flavor's `soldOut` flag, toggled in the dashboard (seeded 2026-08-10 from the
   client's in-stock list). Sold-out flavors stay visible but greyed and unselectable, sorted to
   the end via `stockFirst()`; `addToBox` in App.jsx rejects them as a backstop.
+- A flavor can be marked SEASONAL (added 2026-12-05, Jordan): the `seasonal` flag ("On the
+  card" in the flavor editor) adds a white Seasonal badge. Absent = not seasonal, so no
+  migration. It is only a badge: it does not hide the flavor or change its stock. The card's
+  badges now sit in a row (`.badge-row`), because Fan favorite and New used to overlap.
 - A flavor can also be HIDDEN (added 2026-12-05): its `hidden` flag ("Show on the website" in the
   editor, the eye button on each row) keeps it in the dashboard but `build-content.mjs` leaves it
   out of the snapshot, so the case, Build-a-Box, JSON-LD, sitemap and checkout all lose it, and a
